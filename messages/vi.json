@@ -485,5 +485,24 @@
       "description": "Quét mã QR này để mở nhóm trên bất kỳ thiết bị nào.",
       "download": "Tải mã QR"
     }
+  },
+  "SchemaErrors": {
+    "min1": "Nhập ít nhất một ký tự.",
+    "min2": "Nhập ít nhất hai ký tự.",
+    "max5": "Nhập tối đa năm ký tự.",
+    "max50": "Nhập tối đa 50 ký tự.",
+    "max200": "Nhập tối đa 200 ký tự.",
+    "max5000": "Nhập tối đa 5.000 ký tự.",
+    "max10000": "Nhập tối đa 10.000 ký tự.",
+    "duplicateParticipantName": "Đã có thành viên khác dùng tên này.",
+    "titleRequired": "Vui lòng nhập tiêu đề.",
+    "invalidNumber": "Số không hợp lệ.",
+    "amountRequired": "Bạn phải nhập số tiền.",
+    "amountNotZero": "Số tiền không được bằng 0.",
+    "amountTenMillion": "Số tiền phải nhỏ hơn 10.000.000.",
+    "ratePositive": "Tỷ giá phải lớn hơn 0.",
+    "paidByRequired": "Bạn phải chọn một thành viên.",
+    "paidForMin1": "Khoản chi phải được chi cho ít nhất một thành viên.",
+    "noZeroShares": "Tất cả các phần phải lớn hơn 0."
   }
 }
