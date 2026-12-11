@@ -441,5 +441,26 @@
         "category": "Chi tiết"
       }
     }
+  },
+  "Activity": {
+    "title": "Hoạt động",
+    "description": "Tổng quan tất cả hoạt động trong nhóm này.",
+    "noActivity": "Nhóm của bạn chưa có hoạt động nào.",
+    "someone": "Một ai đó",
+    "settingsModified": "Cài đặt nhóm đã được <strong>{participant}</strong> chỉnh sửa.",
+    "expenseCreated": "Khoản chi <em>{expense}</em> được tạo bởi <strong>{participant}</strong>.",
+    "expenseUpdated": "Khoản chi <em>{expense}</em> được <strong>{participant}</strong> chỉnh sửa.",
+    "expenseDeleted": "Khoản chi <em>{expense}</em> đã bị <strong>{participant}</strong> xoá.",
+    "Groups": {
+      "today": "Hôm nay",
+      "yesterday": "Hôm qua",
+      "earlierThisWeek": "Đầu tuần này",
+      "lastWeek": "Tuần trước",
+      "earlierThisMonth": "Đầu tháng này",
+      "lastMonth": "Tháng trước",
+      "earlierThisYear": "Đầu năm này",
+      "lastYear": "Năm trước",
+      "older": "Cũ hơn"
+    }
   }
 }
