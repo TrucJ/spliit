@@ -149,6 +149,10 @@
       "create": "Tạo",
       "creating": "Đang tạo…",
       "cancel": "Hủy bỏ"
+    },
+    "Delete": {
+      "title": "Xoá nhóm",
+      "description": "Xoá nhóm sẽ khiến nhóm bị vô hiệu hoá trong 30 ngày, sau đó toàn bộ dữ liệu sẽ bị xoá vĩnh viễn và không thể khôi phục."
     }
   },
   "ExpenseForm": {
@@ -246,5 +250,24 @@
     "generic": "Vui lòng thử lại. Nếu lỗi vẫn tiếp diễn, hãy tải lại trang.",
     "reference": "Mã tham chiếu: {digest}",
     "retry": "Thử lại"
+  },
+  "DeleteGroupButton": {
+    "title": "Xoá nhóm",
+    "description": "Bạn có chắc chắn muốn xoá nhóm này? Để xác nhận, vui lòng nhập tên nhóm bên dưới.",
+    "groupNameField": "Tên nhóm",
+    "ErrorToast": {
+      "title": "Không thể xoá nhóm",
+      "description": "Có thể nhóm đã bị đổi tên hoặc xoá trong lúc đó. Hãy tải lại trang và thử lại."
+    }
+  },
+  "DeleteGroupNotice": {
+    "title": "Nhóm đang chờ xoá",
+    "description": "Nhóm này đã được lên lịch xoá và sẽ bị xoá vĩnh viễn vào ngày {date}. Nếu muốn khôi phục, hãy bấm nút bên dưới.",
+    "restore": "Khôi phục nhóm",
+    "pastDeadline": "Nhóm này đã được lên lịch xoá và sẽ sớm bị xoá vĩnh viễn. Nhóm không thể khôi phục được nữa.",
+    "ErrorToast": {
+      "title": "Không thể khôi phục nhóm",
+      "description": "Có thể nhóm đã được khôi phục, hoặc đã quá hạn xoá. Hãy tải lại trang để xem trạng thái hiện tại."
+    }
   }
 }
