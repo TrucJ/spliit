@@ -539,6 +539,29 @@
       "Pets": "Thú cưng",
       "Rent": "Tiền thuê nhà",
       "Services": "Dịch vụ"
+    },
+    "Life": {
+      "heading": "Đời sống",
+      "Childcare": "Chăm sóc con cái",
+      "Clothing": "Quần áo",
+      "Donation": "Từ thiện",
+      "Education": "Giáo dục",
+      "Gifts": "Quà tặng",
+      "Insurance": "Bảo hiểm",
+      "Medical Expenses": "Chi phí y tế",
+      "Taxes": "Thuế"
+    },
+    "Transportation": {
+      "heading": "Di chuyển",
+      "Transportation": "Di chuyển",
+      "Bicycle": "Xe đạp",
+      "Bus/Train": "Xe buýt/Tàu hoả",
+      "Car": "Ô tô",
+      "Gas/Fuel": "Xăng dầu",
+      "Hotel": "Khách sạn",
+      "Parking": "Đỗ xe",
+      "Plane": "Máy bay",
+      "Taxi": "Taxi"
     }
   }
 }
