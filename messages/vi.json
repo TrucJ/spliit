@@ -562,6 +562,34 @@
       "Parking": "Đỗ xe",
       "Plane": "Máy bay",
       "Taxi": "Taxi"
+    },
+    "Utilities": {
+      "heading": "Tiện ích",
+      "Utilities": "Tiện ích",
+      "Cleaning": "Dọn dẹp",
+      "Electricity": "Tiền điện",
+      "Heat/Gas": "Sưởi/Gas",
+      "Trash": "Rác thải",
+      "TV/Phone/Internet": "TV/Điện thoại/Internet",
+      "Water": "Tiền nước"
     }
+  },
+  "Currencies": {
+    "search": "Tìm đơn vị tiền tệ...",
+    "noCurrency": "Không tìm thấy đơn vị tiền tệ.",
+    "custom": {
+      "heading": "Tuỳ chỉnh"
+    },
+    "common": {
+      "heading": "Phổ biến nhất"
+    },
+    "other": {
+      "heading": "Đơn vị tiền tệ khác"
+    }
+  },
+  "Pwa": {
+    "updateTitle": "Có bản cập nhật mới",
+    "updateDescription": "Đã có phiên bản mới của Spliit.",
+    "reload": "Tải lại"
   }
 }
