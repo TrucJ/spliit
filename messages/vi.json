@@ -345,5 +345,29 @@
       "description": "Đã xảy ra lỗi khi tải lên tài liệu. Vui lòng thử lại sau hoặc chọn tệp khác.",
       "retry": "Thử lại"
     }
+  },
+  "Balances": {
+    "title": "Số dư",
+    "description": "Đây là số tiền mỗi người đã chi hoặc được chi cho.",
+    "Reimbursements": {
+      "title": "Gợi ý hoàn trả",
+      "description": "Đây là các gợi ý hoàn trả tối ưu giữa những người tham gia.",
+      "noImbursements": "Có vẻ nhóm của bạn không cần hoàn trả gì cả 😁",
+      "owes": "<strong>{from}</strong> nợ <strong>{to}</strong>",
+      "markAsPaid": "Đánh dấu đã thanh toán"
+    }
+  },
+  "Stats": {
+    "title": "Thống kê",
+    "range": {
+      "label": "Khoảng thời gian",
+      "all": "Toàn thời gian",
+      "thisMonth": "Tháng này",
+      "last30": "30 ngày qua",
+      "thisYear": "Năm này",
+      "custom": "Tùy chỉnh khoảng thời gian",
+      "from": "Từ",
+      "to": "Đến"
+    }
   }
 }
