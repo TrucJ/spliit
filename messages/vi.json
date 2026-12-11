@@ -504,5 +504,22 @@
     "paidByRequired": "Bạn phải chọn một thành viên.",
     "paidForMin1": "Khoản chi phải được chi cho ít nhất một thành viên.",
     "noZeroShares": "Tất cả các phần phải lớn hơn 0."
+  },
+  "Categories": {
+    "search": "Tìm hạng mục...",
+    "noCategory": "Không tìm thấy hạng mục.",
+    "Uncategorized": {
+      "heading": "Chưa phân loại",
+      "General": "Chung",
+      "Payment": "Thanh toán"
+    },
+    "Entertainment": {
+      "heading": "Giải trí",
+      "Entertainment": "Giải trí",
+      "Games": "Trò chơi",
+      "Movies": "Phim ảnh",
+      "Music": "Âm nhạc",
+      "Sports": "Thể thao"
+    }
   }
 }
