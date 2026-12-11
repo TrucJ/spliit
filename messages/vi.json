@@ -5,7 +5,8 @@
     "button": {
       "groups": "Xem các nhóm",
       "github": "GitHub"
-    }
+    },
+    "metaTitle": "Spliit · Chia sẻ chi tiêu với Bạn bè & Gia đình"
   },
   "Header": {
     "groups": "Nhóm"
@@ -78,7 +79,10 @@
     "NotFound": {
       "text": "Nhóm này không tồn tại.",
       "link": "Xem các nhóm bạn đã truy cập gần đây"
-    }
+    },
+    "createGroup": "Tạo nhóm",
+    "loadError": "Không thể tải danh sách nhóm của bạn. Vui lòng thử lại.",
+    "retry": "Thử lại"
   },
   "GroupForm": {
     "title": "Thông tin nhóm",
@@ -216,5 +220,12 @@
       "currencyNotFound": "Rất tiếc, Frankfurter hiện không có tỷ giá hối đoái cho loại tiền tệ này.",
       "noDate": "Nhập ngày phát sinh chi tiêu để lấy tỷ giá quy đổi."
     }
+  },
+  "Errors": {
+    "title": "Đã có lỗi xảy ra",
+    "groupTitle": "Không thể tải nhóm này",
+    "generic": "Vui lòng thử lại. Nếu lỗi vẫn tiếp diễn, hãy tải lại trang.",
+    "reference": "Mã tham chiếu: {digest}",
+    "retry": "Thử lại"
   }
 }
