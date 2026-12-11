@@ -520,6 +520,25 @@
       "Movies": "Phim ảnh",
       "Music": "Âm nhạc",
       "Sports": "Thể thao"
+    },
+    "Food and Drink": {
+      "heading": "Ăn uống",
+      "Food and Drink": "Ăn uống",
+      "Dining Out": "Ăn ngoài",
+      "Groceries": "Đi chợ",
+      "Liquor": "Rượu bia"
+    },
+    "Home": {
+      "heading": "Nhà cửa",
+      "Home": "Nhà cửa",
+      "Electronics": "Đồ điện tử",
+      "Furniture": "Nội thất",
+      "Household Supplies": "Đồ dùng gia đình",
+      "Maintenance": "Bảo trì, sửa chữa",
+      "Mortgage": "Vay mua nhà",
+      "Pets": "Thú cưng",
+      "Rent": "Tiền thuê nhà",
+      "Services": "Dịch vụ"
     }
   }
 }
