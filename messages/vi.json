@@ -423,6 +423,23 @@
         "MONTHLY": "{count, plural, other {# chi tiêu hàng tháng}}",
         "YEARLY": "{count, plural, other {# chi tiêu hàng năm}}"
       }
+    },
+    "MonthlySpending": {
+      "title": "Chi tiêu theo tháng",
+      "description": "Chi tiêu theo tháng và hạng mục trong khoảng thời gian đã chọn.",
+      "groupingLabel": "Nhóm hạng mục",
+      "chartTypeLabel": "Loại biểu đồ",
+      "stackedTitle": "Hạng mục theo tháng",
+      "roundAmountsLabel": "Làm tròn số tiền",
+      "noData": "Chưa có dữ liệu chi tiêu.",
+      "ChartTypes": {
+        "bars": "Thanh ngang chồng",
+        "columns": "Cột chồng"
+      },
+      "GroupingOptions": {
+        "categoryGroup": "Theo nhóm hạng mục",
+        "category": "Chi tiết"
+      }
     }
   }
 }
