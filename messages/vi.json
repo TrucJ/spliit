@@ -74,7 +74,17 @@
       "button": "Thêm bằng URL",
       "title": "Thêm nhóm bằng URL",
       "description": "Nếu nhóm được chia sẻ với bạn, bạn có thể dán URL vào đây để thêm vào danh sách của bạn.",
-      "error": "Rất tiếc, chúng tôi không thể tìm thấy nhóm từ URL bạn cung cấp…"
+      "error": "Rất tiếc, chúng tôi không thể tìm thấy nhóm từ URL bạn cung cấp…",
+      "urlMode": "Nhập URL",
+      "qrMode": "Quét mã QR",
+      "scanner": {
+        "startCamera": "Bật camera",
+        "stopScanning": "Dừng quét",
+        "permissionDenied": "Quyền truy cập camera bị từ chối. Vui lòng cho phép truy cập camera để quét mã QR.",
+        "noCamera": "Không tìm thấy camera trên thiết bị này.",
+        "cameraError": "Không thể bật camera. Vui lòng thử lại.",
+        "permissionError": "Không thể truy cập camera. Vui lòng kiểm tra quyền truy cập."
+      }
     },
     "NotFound": {
       "text": "Nhóm này không tồn tại.",
@@ -82,7 +92,16 @@
     },
     "createGroup": "Tạo nhóm",
     "loadError": "Không thể tải danh sách nhóm của bạn. Vui lòng thử lại.",
-    "retry": "Thử lại"
+    "retry": "Thử lại",
+    "GlobalBalance": {
+      "title": "Tổng số dư của bạn",
+      "description": "Tổng số dư của bạn trên tất cả các nhóm.",
+      "owedToYou": "Bạn được nhận lại",
+      "youOwe": "Bạn đang nợ",
+      "settledUp": "Bạn đã thanh toán hết ở tất cả các nhóm.",
+      "loadError": "Không thể tải tổng số dư của bạn. Vui lòng thử lại.",
+      "retry": "Thử lại"
+    }
   },
   "GroupForm": {
     "title": "Thông tin nhóm",
