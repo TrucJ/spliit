@@ -461,6 +461,29 @@
       "earlierThisYear": "Đầu năm này",
       "lastYear": "Năm trước",
       "older": "Cũ hơn"
+    },
+    "groupDeletionScheduled": "Nhóm đã được <strong>{participant}</strong> lên lịch xoá.",
+    "groupRestored": "Nhóm đã được <strong>{participant}</strong> khôi phục."
+  },
+  "Information": {
+    "title": "Thông tin",
+    "description": "Dùng chỗ này để thêm bất kỳ thông tin nào hữu ích cho các thành viên trong nhóm.",
+    "empty": "Nhóm chưa có thông tin nào."
+  },
+  "Settings": {
+    "title": "Cài đặt"
+  },
+  "Share": {
+    "title": "Chia sẻ",
+    "description": "Để các thành viên khác xem được nhóm và thêm chi tiêu, hãy chia sẻ URL này với họ.",
+    "copyLink": "Sao chép liên kết",
+    "shareLink": "Chia sẻ liên kết",
+    "warning": "Cảnh báo!",
+    "warningHelp": "Bất kỳ ai có URL của nhóm đều có thể xem và chỉnh sửa chi tiêu. Hãy chia sẻ cẩn thận!",
+    "qrCode": {
+      "title": "Chia sẻ qua mã QR",
+      "description": "Quét mã QR này để mở nhóm trên bất kỳ thiết bị nào.",
+      "download": "Tải mã QR"
     }
   }
 }
