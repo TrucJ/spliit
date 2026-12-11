@@ -368,6 +368,24 @@
       "custom": "Tùy chỉnh khoảng thời gian",
       "from": "Từ",
       "to": "Đến"
+    },
+    "Totals": {
+      "title": "Tổng quan",
+      "description": "Tóm tắt chi tiêu của toàn bộ nhóm.",
+      "groupSpendings": "Tổng chi tiêu của nhóm",
+      "groupEarnings": "Tổng thu của nhóm",
+      "yourSpendings": "Tổng chi tiêu của bạn",
+      "yourEarnings": "Tổng thu của bạn",
+      "yourShare": "Tổng phần của bạn"
+    },
+    "Summary": {
+      "title": "Tóm tắt",
+      "description": "Các số liệu chính trong khoảng thời gian đã chọn.",
+      "empty": "Chưa có khoản chi nào.",
+      "expenseCount": "Số khoản chi",
+      "averageExpense": "Chi tiêu trung bình",
+      "largestExpense": "Chi tiêu lớn nhất",
+      "activeSpan": "Thời gian hoạt động"
     }
   }
 }
