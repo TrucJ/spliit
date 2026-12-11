@@ -386,6 +386,23 @@
       "averageExpense": "Chi tiêu trung bình",
       "largestExpense": "Chi tiêu lớn nhất",
       "activeSpan": "Thời gian hoạt động"
+    },
+    "OverTime": {
+      "title": "Chi tiêu theo thời gian",
+      "description": "Tổng chi tiêu của nhóm theo từng tháng. Chọn 1 tháng để xem chi tiết.",
+      "empty": "Chưa có khoản chi nào.",
+      "showExpenses": "Xem chi tiêu của {month}",
+      "detailsDescription": "Các khoản chi trong tháng này thuộc khoảng thời gian đã chọn.",
+      "detailsEmpty": "Không có khoản chi nào trong tháng này."
+    },
+    "ByParticipant": {
+      "title": "Chi tiêu theo người tham gia",
+      "description": "Số tiền mỗi người đã chi và phần chi tiêu của họ.",
+      "empty": "Chưa có khoản chi nào.",
+      "participant": "Người tham gia",
+      "paid": "Đã chi",
+      "count": "Số lượng",
+      "share": "Phần"
     }
   }
 }
