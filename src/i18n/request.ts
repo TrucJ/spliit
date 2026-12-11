@@ -3,35 +3,8 @@ import { getRequestConfig } from 'next-intl/server'
 import { getUserLocale } from '../lib/locale'
 
 export const localeLabels = {
-  id: 'Bahasa Indonesia',
-  ca: 'Català',
-  'cs-CZ': 'Česky',
-  'de-DE': 'Deutsch',
-  et: 'Eesti',
-  'en-US': 'English',
-  es: 'Español',
-  eu: 'Euskera',
-  'fr-FR': 'Français',
-  'it-IT': 'Italiano',
-  lt: 'Lietuvių',
-  hu: 'Magyar',
-  'nl-NL': 'Nederlands',
-  'pl-PL': 'Polski',
-  pt: 'Português',
-  'pt-BR': 'Português Brasileiro',
-  ro: 'Română',
-  fi: 'Suomi',
-  sv: 'Svenska',
-  'tr-TR': 'Türkçe',
-  'ru-RU': 'Русский',
-  'uk-UA': 'Українська',
   vi: 'Tiếng Việt',
-  he: 'עברית',
-  ar: 'العربية',
-  ko: '한국어',
-  'ja-JP': '日本語',
-  'zh-CN': '简体中文',
-  'zh-TW': '正體中文',
+  'en-US': 'English',
 } as const
 
 export const locales: (keyof typeof localeLabels)[] = Object.keys(
@@ -39,7 +12,7 @@ export const locales: (keyof typeof localeLabels)[] = Object.keys(
 ) as any
 export type Locale = keyof typeof localeLabels
 export type Locales = ReadonlyArray<Locale>
-export const defaultLocale: Locale = 'en-US'
+export const defaultLocale: Locale = 'vi'
 
 export default getRequestConfig(async () => {
   const locale = await getUserLocale()
