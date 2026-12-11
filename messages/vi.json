@@ -268,7 +268,21 @@
       "byPercentage": "Không đều – Theo phần trăm",
       "byAmount": "Không đều – Theo số tiền",
       "saveAsDefault": "Lưu làm cách chia mặc định"
-    }
+    },
+    "DeletePopup": {
+      "label": "Xoá",
+      "title": "Xoá khoản chi này?",
+      "description": "Bạn có chắc chắn muốn xoá khoản chi này? Hành động này không thể hoàn tác.",
+      "yes": "Có",
+      "cancel": "Hủy bỏ"
+    },
+    "attachDocuments": "Đính kèm tài liệu",
+    "create": "Tạo",
+    "creating": "Đang tạo…",
+    "save": "Lưu",
+    "saving": "Đang lưu…",
+    "cancel": "Hủy bỏ",
+    "reimbursement": "Hoàn trả"
   },
   "Errors": {
     "title": "Đã có lỗi xảy ra",
@@ -294,6 +308,17 @@
     "ErrorToast": {
       "title": "Không thể khôi phục nhóm",
       "description": "Có thể nhóm đã được khôi phục, hoặc đã quá hạn xoá. Hãy tải lại trang để xem trạng thái hiện tại."
+    }
+  },
+  "ExpenseDocumentsInput": {
+    "TooBigToast": {
+      "title": "Tệp quá lớn",
+      "description": "Dung lượng tệp tối đa có thể tải lên là {maxSize}. Tệp của bạn là {size}."
+    },
+    "ErrorToast": {
+      "title": "Lỗi khi tải lên tài liệu",
+      "description": "Đã xảy ra lỗi khi tải lên tài liệu. Vui lòng thử lại sau hoặc chọn tệp khác.",
+      "retry": "Thử lại"
     }
   }
 }
