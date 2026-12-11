@@ -403,6 +403,26 @@
       "paid": "Đã chi",
       "count": "Số lượng",
       "share": "Phần"
+    },
+    "ByCategory": {
+      "title": "Chi tiêu theo hạng mục",
+      "description": "Tổng số tiền đã chi cho từng hạng mục. Chọn 1 hạng mục để xem chi tiết.",
+      "empty": "Chưa có khoản chi nào.",
+      "showExpenses": "Xem chi tiêu của {category}",
+      "detailsDescription": "Các khoản chi trong hạng mục này thuộc khoảng thời gian đã chọn.",
+      "detailsEmpty": "Không có khoản chi nào trong hạng mục này."
+    },
+    "Recurring": {
+      "title": "Chi tiêu định kỳ",
+      "description": "Chi phí ước tính của các khoản chi định kỳ đang hoạt động trong nhóm.",
+      "estimatedMonthly": "Chi phí ước tính hàng tháng",
+      "estimatedYearly": "{amount} mỗi năm",
+      "period": {
+        "DAILY": "{count, plural, other {# chi tiêu hàng ngày}}",
+        "WEEKLY": "{count, plural, other {# chi tiêu hàng tuần}}",
+        "MONTHLY": "{count, plural, other {# chi tiêu hàng tháng}}",
+        "YEARLY": "{count, plural, other {# chi tiêu hàng năm}}"
+      }
     }
   }
 }
