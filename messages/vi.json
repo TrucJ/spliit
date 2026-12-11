@@ -503,7 +503,9 @@
     "ratePositive": "Tỷ giá phải lớn hơn 0.",
     "paidByRequired": "Bạn phải chọn một thành viên.",
     "paidForMin1": "Khoản chi phải được chi cho ít nhất một thành viên.",
-    "noZeroShares": "Tất cả các phần phải lớn hơn 0."
+    "noZeroShares": "Tất cả các phần phải lớn hơn 0.",
+    "amountSum": "Tổng các khoản là {sum}, {direction, select, over {cao hơn} other {thấp hơn}} {difference} so với số tiền khoản chi ({amount}).",
+    "percentageSum": "Tổng phần trăm là {sum}%, {direction, select, over {cao hơn} other {thấp hơn}} {difference}% so với 100%."
   },
   "Categories": {
     "search": "Tìm hạng mục...",
