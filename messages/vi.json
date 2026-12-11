@@ -320,5 +320,30 @@
       "description": "Đã xảy ra lỗi khi tải lên tài liệu. Vui lòng thử lại sau hoặc chọn tệp khác.",
       "retry": "Thử lại"
     }
+  },
+  "CreateFromReceipt": {
+    "Dialog": {
+      "triggerTitle": "Tạo khoản chi từ hoá đơn",
+      "title": "Tạo từ hoá đơn",
+      "description": "Trích xuất thông tin chi tiêu từ ảnh hoá đơn.",
+      "body": "Tải lên ảnh hoá đơn, hệ thống sẽ quét và trích xuất thông tin chi tiêu nếu có thể.",
+      "selectImage": "Chọn ảnh…",
+      "titleLabel": "Tên:",
+      "categoryLabel": "Hạng mục:",
+      "amountLabel": "Số tiền:",
+      "dateLabel": "Ngày:",
+      "editNext": "Bạn sẽ có thể chỉnh sửa thông tin khoản chi ở bước tiếp theo.",
+      "continue": "Tiếp tục"
+    },
+    "unknown": "Không xác định",
+    "TooBigToast": {
+      "title": "Tệp quá lớn",
+      "description": "Dung lượng tệp tối đa có thể tải lên là {maxSize}. Tệp của bạn là {size}."
+    },
+    "ErrorToast": {
+      "title": "Lỗi khi tải lên tài liệu",
+      "description": "Đã xảy ra lỗi khi tải lên tài liệu. Vui lòng thử lại sau hoặc chọn tệp khác.",
+      "retry": "Thử lại"
+    }
   }
 }
