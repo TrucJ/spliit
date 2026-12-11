@@ -227,7 +227,9 @@
     },
     "conversionUnavailable": "Để thiết lập đơn vị tiền tệ khác nhau cho từng khoản chi và quy đổi đơn vị tiền tệ, hãy chọn một đơn vị tiền tệ không tùy chỉnh cho nhóm.",
     "originalAmountField": {
-      "label": "Số tiền quy đổi"
+      "label": "Số tiền quy đổi",
+      "repaymentLabel": "Số tiền cần chuyển",
+      "repaymentDescription": "Được quy đổi từ số tiền phía trên — đây là số tiền thực tế tất toán số dư."
     },
     "conversionRateField": {
       "useApi": "Sử dụng tỷ giá từ Frankfurter",
@@ -241,7 +243,31 @@
       "staleRate": "Sử dụng tỷ giá:",
       "noRate": "Nhập tỷ giá tùy chỉnh bên dưới.",
       "currencyNotFound": "Rất tiếc, Frankfurter hiện không có tỷ giá hối đoái cho loại tiền tệ này.",
-      "noDate": "Nhập ngày phát sinh chi tiêu để lấy tỷ giá quy đổi."
+      "noDate": "Nhập ngày phát sinh chi tiêu để lấy tỷ giá quy đổi.",
+      "dateMismatch": "Tỷ giá tính theo ngày: {date}",
+      "refresh": "Làm mới",
+      "customRate": "Đang dùng tỷ giá tùy chỉnh"
+    },
+    "isReimbursementField": {
+      "label": "Đây là khoản hoàn trả"
+    },
+    "categoryField": {
+      "label": "Hạng mục"
+    },
+    "notesField": {
+      "label": "Ghi chú"
+    },
+    "selectNone": "Bỏ chọn tất cả",
+    "selectAll": "Chọn tất cả",
+    "shares": "phần",
+    "advancedOptions": "Tùy chọn chia nâng cao…",
+    "SplitModeField": {
+      "label": "Cách chia",
+      "evenly": "Chia đều",
+      "byShares": "Không đều – Theo phần",
+      "byPercentage": "Không đều – Theo phần trăm",
+      "byAmount": "Không đều – Theo số tiền",
+      "saveAsDefault": "Lưu làm cách chia mặc định"
     }
   },
   "Errors": {
