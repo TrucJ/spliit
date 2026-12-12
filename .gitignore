@@ -20,6 +20,10 @@
 .DS_Store
 *.pem
 
+# editors
+.vscode/
+.idea/
+
 # debug
 npm-debug.log*
 yarn-debug.log*
@@ -52,3 +56,6 @@ postgres-data
 # performance suite output (perf/run.ts)
 /perf-report.json
 .env*
+
+# spec-kit
+/.specify/feature.json
