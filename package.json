@@ -33,6 +33,7 @@
     "generate-currency-data": "tsx ./src/scripts/generateCurrencyData.ts"
   },
   "dependencies": {
+    "@auth/prisma-adapter": "2.11.3",
     "@aws-sdk/client-s3": "^3.1110.0",
     "@formatjs/intl-localematcher": "^0.9.0",
     "@hookform/resolvers": "^5",
@@ -69,6 +70,7 @@
     "nanoid": "^6.0.1",
     "negotiator": "^1.1.0",
     "next": "^16.3.8",
+    "next-auth": "5.0.0-beta.32",
     "next-intl": "^4.14.9",
     "next-s3-upload": "^0.3.4",
     "next-themes": "^0.4.6",

@@ -168,6 +168,21 @@ const envSchema = z
       interpretBlankEnvVarAsUndefined,
       z.string().optional(),
     ),
+    // Google sign-in (research.md Decision 1/4). The Google provider is only
+    // registered when both client vars are set; AUTH_SECRET signs session
+    // cookies and is checked independently before any `auth()` call.
+    GOOGLE_CLIENT_ID: z.preprocess(
+      interpretBlankEnvVarAsUndefined,
+      z.string().optional(),
+    ),
+    GOOGLE_CLIENT_SECRET: z.preprocess(
+      interpretBlankEnvVarAsUndefined,
+      z.string().optional(),
+    ),
+    AUTH_SECRET: z.preprocess(
+      interpretBlankEnvVarAsUndefined,
+      z.string().optional(),
+    ),
   })
   .superRefine((env, ctx) => {
     // Either spelling enables the feature, so either has to satisfy the
