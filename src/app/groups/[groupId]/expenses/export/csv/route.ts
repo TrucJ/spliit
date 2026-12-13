@@ -1,4 +1,5 @@
 import { getCurrency } from '@/lib/currency'
+import { getParticipantDisplayName } from '@/lib/participant-display'
 import { prisma } from '@/lib/prisma'
 import { getExpenseShares } from '@/lib/shares'
 import {
@@ -6,6 +7,7 @@ import {
   formatAmountAsDecimal,
   getCurrencyFromGroup,
 } from '@/lib/utils'
+import { checkGroupAccess } from '@/trpc/routers/groups/group-procedure'
 import { Parser } from '@json2csv/plainjs'
 import { create as contentDisposition } from 'content-disposition'
 import { NextResponse } from 'next/server'
@@ -46,6 +48,14 @@ export async function GET(
   { params }: { params: Promise<{ groupId: string }> },
 ) {
   const { groupId } = await params
+
+  // FR-008 defense in depth: this route bypasses both the tRPC groupProcedure
+  // middleware and the page-level layout.tsx check, so it needs its own.
+  const access = await checkGroupAccess(groupId)
+  if (access.status !== 'ok') {
+    return NextResponse.json({ error: 'Invalid group ID' }, { status: 404 })
+  }
+
   const group = await prisma.group.findUnique({
     where: { id: groupId },
     select: {
@@ -71,7 +81,14 @@ export async function GET(
           splitMode: true,
         },
       },
-      participants: { select: { id: true, name: true } },
+      participants: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          user: { select: { name: true } },
+        },
+      },
     },
   })
 
@@ -117,8 +134,8 @@ export async function GET(
     { label: 'Is Reimbursement', value: 'isReimbursement' },
     { label: 'Split mode', value: 'splitMode' },
     ...group.participants.map((participant) => ({
-      label: escapeCsvFormula(participant.name),
-      value: participant.name,
+      label: escapeCsvFormula(getParticipantDisplayName(participant)),
+      value: participant.id,
     })),
   ]
 
@@ -157,7 +174,7 @@ export async function GET(
           )
 
           return [
-            participant.name,
+            participant.id,
             participantAmountShare * (isPaidByParticipant ? 1 : -1),
           ]
         }),

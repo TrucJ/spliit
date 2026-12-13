@@ -15,7 +15,8 @@ export const groupFormSchema = z
       .array(
         z.object({
           id: z.string().max(64).optional(),
-          name: z.string().min(2, 'min2').max(50, 'max50'),
+          email: z.string().email('invalidEmail').max(254),
+          name: z.string().min(2, 'min2').max(50, 'max50').optional(),
         }),
       )
       .min(1)
@@ -24,11 +25,14 @@ export const groupFormSchema = z
   .superRefine(({ participants }, ctx) => {
     participants.forEach((participant, i) => {
       participants.slice(0, i).forEach((otherParticipant) => {
-        if (otherParticipant.name === participant.name) {
+        if (
+          otherParticipant.email.toLowerCase() ===
+          participant.email.toLowerCase()
+        ) {
           ctx.addIssue({
             code: 'custom',
-            message: 'duplicateParticipantName',
-            path: ['participants', i, 'name'],
+            message: 'duplicateParticipantEmail',
+            path: ['participants', i, 'email'],
           })
         }
       })

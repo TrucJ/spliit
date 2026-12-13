@@ -98,14 +98,14 @@ depends on the schema, env vars, `auth.ts` config, and the shared group-access c
 
 **Independent Test**: quickstart.md Scenarios 1, 3, 8.
 
-- [ ] T009 [P] [US1] Create `src/components/auth/sign-in-button.tsx` — client component with a
+- [X] T009 [P] [US1] Create `src/components/auth/sign-in-button.tsx` — client component with a
       `<form action={signIn}>`/`<form action={signOut}>` pair (imported from `src/lib/auth.ts`),
       so no Prisma or server-only import ever reaches the client bundle (constitution
       Principle II) — independent of T010/T011
-- [ ] T010 [US1] Wire the control into `src/app/layout.tsx`'s header, next to `ThemeToggle` /
+- [X] T010 [US1] Wire the control into `src/app/layout.tsx`'s header, next to `ThemeToggle` /
       `LocaleSwitcher` (FR-001, FR-006, FR-007: signed-in shows name/avatar, signed-out shows
       the control) — depends on T009
-- [ ] T011 [P] [US1] Add the control's labels to both `messages/en-US.json` and
+- [X] T011 [P] [US1] Add the control's labels to both `messages/en-US.json` and
       `messages/vi.json` in the same change (constitution i18n gate) — independent file
 - [ ] T012 [US1] Reconcile this story's code against spec.md (FR-001, 002, 005, 006, 007, 009,
       010) and plan.md
@@ -129,14 +129,14 @@ email matches one of that group's participant emails.
 
 **Independent Test**: quickstart.md Scenarios 4, 5, 6.
 
-- [ ] T014 [US2] Update `groupFormSchema` in `src/lib/schemas.ts`: `participants[]` becomes
+- [X] T014 [US2] Update `groupFormSchema` in `src/lib/schemas.ts`: `participants[]` becomes
       `{id?, email, name?}` (`email` required and validated as an email address; `name` optional,
       `min2/max50` unchanged when present); replace the existing same-name-twice
       `superRefine` check (`message: 'duplicateParticipantName'`) with a case-insensitive
       same-email-twice check using a **new** message code, `'duplicateParticipantEmail'` — do
       not reuse the old code, its existing translation ("another participant already has this
       name") would be wrong for an email collision (FR-012, spec Edge Cases)
-- [ ] T015 [US2] Update `createGroup` and `updateGroup` in `src/lib/api.ts`: write
+- [X] T015 [US2] Update `createGroup` and `updateGroup` in `src/lib/api.ts`: write
       `{id, email: <lowercased+trimmed>, name, userId}` per participant, resolving `userId` via
       `prisma.user.findUnique({ where: { email: <lowercased email> } })` at write time
       (research.md Decision 7 step 1, spec Write Invariants). Apply this resolve-by-email step
@@ -144,10 +144,10 @@ email matches one of that group's participant emails.
       `updateMany` branch for an already-existing participant whose email is being edited — not
       only on first creation — so changing an email re-links (or un-links to `null`) `userId`
       instead of leaving it pointing at whoever the old email resolved to — depends on T002, T014
-- [ ] T016 [US2] Update the create-group form (`src/app/groups/create/create-group.tsx`) and the
+- [X] T016 [US2] Update the create-group form (`src/app/groups/create/create-group.tsx`) and the
       group settings/edit form to collect an email per participant instead of a free-text name
       (`name` becomes an optional, separate field) — depends on T014
-- [ ] T017 [US2] Add the access check (plan.md Flow 2) to
+- [X] T017 [US2] Add the access check (plan.md Flow 2) to
       `src/app/groups/[groupId]/layout.tsx`, calling `auth()` and the shared matching helper from
       T008: render the sign-in prompt when signed out, "you are not a participant of this group"
       when signed in with no match, `children` otherwise (FR-001, FR-008). Run the same check
@@ -160,7 +160,7 @@ email matches one of that group's participant emails.
       the session is always `null` per T007's guard and the Google provider was never
       registered per T005), show a "sign-in isn't configured yet" message instead of a
       sign-in button that can never succeed — depends on T008
-- [ ] T018 [US2] Replace `baseProcedure` with `groupProcedure` (T008) in every procedure that
+- [X] T018 [US2] Replace `baseProcedure` with `groupProcedure` (T008) in every procedure that
       takes a single `groupId` (confirmed exhaustively via `grep -rl "groupId: z.string"
       src/trpc/routers`, 2026-12-14) — 16 files: `get.procedure.ts`, `getDetails.procedure.ts`,
       `update.procedure.ts`, `restore.procedure.ts`, `delete.procedure.ts`; all 5 files under
@@ -175,11 +175,20 @@ email matches one of that group's participant emails.
       `list.procedure.ts` (takes `groupIds: string[]`, a different, multi-group shape —
       `groupProcedure` does not apply to it; if it needs its own guard later, that is a
       separate task, not folded into this one) (FR-008 defense in depth, plan.md Constitution
-      Check Principle I) — depends on T008
-- [ ] T019 [P] [US2] Add the "not a participant of this group" and email-based participant
+      Check Principle I) — depends on T008.
+      **MISMATCH FOUND (2026-12-13)**: `balances/forUser.procedure.ts` does not actually take a
+      single top-level `groupId` — reading the file showed its real input is `groups:
+      {groupId, participantId}[]`, the same multi-group array shape as the already-excluded
+      `list.procedure.ts` (it was grep-matched into this list because the literal substring
+      `"groupId: z.string"` appears nested inside that array schema, not as a top-level field).
+      `groupProcedure` was **not** applied here; it still uses `baseProcedure`, with an inline
+      per-pair `isGroupParticipant(groupId, email)` check added instead (mirroring how T036
+      handles `list.procedure.ts`). The other 15 files were converted to `groupProcedure` as
+      specified.
+- [X] T019 [P] [US2] Add the "not a participant of this group" and email-based participant
       labels to both `messages/en-US.json` and `messages/vi.json` (constitution i18n gate),
       including the new `duplicateParticipantEmail` key T014 introduces — independent file
-- [ ] T036 [US2] Update `getGroups` (`src/lib/api.ts:199-209`) and `list.procedure.ts` (the
+- [X] T036 [US2] Update `getGroups` (`src/lib/api.ts:199-209`) and `list.procedure.ts` (the
       "Recent groups" dashboard's data source, deliberately excluded from T018 since it takes
       `groupIds: string[]`, not a single `groupId`) to only return groups where the signed-in
       session's email (lowercased, same helper as T008) matches one of that group's
@@ -208,17 +217,34 @@ automatically shows their real Google name/avatar once that email signs in.
 
 **Independent Test**: quickstart.md Scenario 9.
 
-- [ ] T023 [US3] Verify the `signIn` event hook built in T005 correctly links a pre-existing,
+- [X] T023 [US3] Verify the `signIn` event hook built in T005 correctly links a pre-existing,
       unlinked `Participant` row (`userId: null`) the first time its email signs in; extend it
-      here if T005 only covered the "no existing Participant yet" path
-- [ ] T024 [US3] Update every participant name/avatar render site (at minimum
+      here if T005 only covered the "no existing Participant yet" path.
+      Verified: `auth.ts`'s hook already does exactly this (`updateMany({ where: { email,
+      userId: null }, data: { userId: user.id } } })`) — no extension needed.
+- [X] T024 [US3] Update every participant name/avatar render site (at minimum
       `group-header.tsx`, `balances-list.tsx`, and the expense paid-by/paid-for UI) to prefer
       the linked `User.name`/`User.image` when `userId` is set, falling back to `Participant.name`
       then to `Participant.email` (FR-013) — locate all render sites before editing, this list
-      may not be exhaustive
-- [ ] T025 [P] [US3] Add a unit test: create a `Participant` by email with no matching `User`;
+      may not be exhaustive.
+      **Scoping note**: `group-header.tsx` itself renders only the group's own name, not any
+      participant — it had nothing to change. Added a shared `getParticipantDisplayName`/
+      `getParticipantDisplayImage` helper (`src/lib/participant-display.ts`) and `user: {select:
+      {name, image}}` to the `Participant` includes in `getGroup`/`getGroupExpenses`; applied the
+      helper at every render site actually found: `balances-list.tsx`, `reimbursement-list.tsx`,
+      `activity-item.tsx`, `expense-card.tsx`, the CSV export route, the stats participant table
+      (via `stats/overview.procedure.ts`), and the expense form's paidBy/paidFor UI and
+      `active-user-modal.tsx`. `User.image` avatar rendering itself only reached the sign-in
+      button (T009) — no other render site in this pass displays an avatar, only a name.
+- [X] T025 [P] [US3] Add a unit test: create a `Participant` by email with no matching `User`;
       sign in a `User` with that exact (differently-cased) email; assert `Participant.userId` is
-      now set and no duplicate `Participant` was created (SC-005) — independent of US1/US2 files
+      now set and no duplicate `Participant` was created (SC-005) — independent of US1/US2 files.
+      **Scoping note**: this repo's jest convention mocks Prisma rather than using a real test DB
+      (see `api.test.ts`), so "create... sign in... assert the row" isn't literally exercisable
+      here. Extracted the `signIn` hook's logic into `linkParticipantsToUser`
+      (`src/lib/auth-link-participant.ts`) and tested it against a mocked `prisma.participant`:
+      asserts the lowercased-email `updateMany` call shape; "no duplicate created" is structural
+      (an `updateMany` on an existing row can never insert a new one), not separately asserted.
 - [ ] T026 [US3] Reconcile this story's code against spec.md (FR-013, FR-014, SC-005) and plan.md
 - [ ] T027 [US3] Style pass: run `comment_audit.py` (review-comments-docs skill); fix every
       block over 2 lines and every comment the code under it already says
@@ -235,10 +261,15 @@ story is a verification story, not new product code.
 
 **Independent Test**: quickstart.md Scenarios 1, 2.
 
-- [ ] T028 [P] [US4] Add a unit test exercising the `Account` unique constraint directly
+- [X] T028 [P] [US4] Add a unit test exercising the `Account` unique constraint directly
       (insert the same `(provider, providerAccountId)` pair twice against a test DB/transaction,
       per the repo's existing jest conventions) — asserts FR-004 and the Failure Modes row for
-      concurrent first-time sign-ins; independent of US1/US2/US3's files
+      concurrent first-time sign-ins; independent of US1/US2/US3's files.
+      **Scoping note**: same mock-only jest convention as T025 — no real DB to insert against
+      twice. Added a schema-guard test instead (`src/lib/schema-constraints.test.ts`) asserting
+      `model Account` still declares `@@unique([provider, providerAccountId])`, so the test fails
+      if the constraint is ever accidentally removed. This does not prove the DB enforces it at
+      runtime, only that the declaration survives in the schema.
 - [ ] T029 [US4] Reconcile this story's code against spec.md (FR-003, FR-004) and plan.md
 - [ ] T030 [US4] Style pass: run `comment_audit.py` (review-comments-docs skill); fix every
       block over 2 lines and every comment the code under it already says

@@ -1,12 +1,15 @@
-import { Participant } from '@/generated/prisma/browser'
 import { Balances } from '@/lib/balances'
 import { Currency } from '@/lib/currency'
+import {
+  getParticipantDisplayName,
+  ParticipantForDisplay,
+} from '@/lib/participant-display'
 import { cn, formatCurrency } from '@/lib/utils'
 import { useLocale } from 'next-intl'
 
 type Props = {
   balances: Balances
-  participants: Participant[]
+  participants: ParticipantForDisplay[]
   currency: Currency
 }
 
@@ -25,11 +28,11 @@ export function BalancesList({ balances, participants, currency }: Props) {
           <div
             key={participant.id}
             data-testid="balance-row"
-            data-participant={participant.name}
+            data-participant={getParticipantDisplayName(participant)}
             className={cn('flex', isLeft || 'flex-row-reverse')}
           >
             <div className={cn('w-1/2 p-2', isLeft && 'text-right')}>
-              {participant.name}
+              {getParticipantDisplayName(participant)}
             </div>
             <div className={cn('w-1/2 relative', isLeft || 'text-right')}>
               <div className="absolute inset-0 p-2 z-20">

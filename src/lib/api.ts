@@ -12,7 +12,28 @@ import { ExpenseFormValues, GroupFormValues } from '@/lib/schemas'
 // Re-exported for backwards compatibility with existing server-side importers.
 export { randomId }
 
+// research.md Decision 7 step 1: resolve each participant's userId by looking
+// up an existing User with that (lowercased) email, so a participant invited
+// by someone who already signed in before is linked immediately.
+async function findUserIdByEmail(
+  emails: string[],
+): Promise<Map<string, string>> {
+  const users = await prisma.user.findMany({
+    where: { email: { in: emails } },
+    select: { id: true, email: true },
+  })
+  return new Map(users.map((user) => [user.email!.toLowerCase(), user.id]))
+}
+
 export async function createGroup(groupFormValues: GroupFormValues) {
+  const participants = groupFormValues.participants.map(({ email, name }) => ({
+    email: email.trim().toLowerCase(),
+    name,
+  }))
+  const userIdByEmail = await findUserIdByEmail(
+    participants.map((p) => p.email),
+  )
+
   return prisma.group.create({
     data: {
       id: randomId(),
@@ -22,9 +43,11 @@ export async function createGroup(groupFormValues: GroupFormValues) {
       currencyCode: groupFormValues.currencyCode,
       participants: {
         createMany: {
-          data: groupFormValues.participants.map(({ name }) => ({
+          data: participants.map(({ email, name }) => ({
             id: randomId(),
+            email,
             name,
+            userId: userIdByEmail.get(email) ?? null,
           })),
         },
       },
@@ -196,10 +219,18 @@ export async function getGroupExpensesParticipants(groupId: string) {
   )
 }
 
-export async function getGroups(groupIds: string[]) {
+export async function getGroups(groupIds: string[], visitorEmail: string | null) {
+  // T036: a signed-out visitor, or one whose session email matches none of a
+  // group's participants, must not see that group's name/count leak via the
+  // "Recent groups" dashboard just because their browser remembers its id.
+  if (!visitorEmail) return []
+
   return (
     await prisma.group.findMany({
-      where: { id: { in: groupIds } },
+      where: {
+        id: { in: groupIds },
+        participants: { some: { email: visitorEmail.toLowerCase() } },
+      },
       include: { _count: { select: { participants: true } } },
     })
   ).map((group) => ({
@@ -364,6 +395,13 @@ export async function updateGroup(
 
   await logActivity(groupId, ActivityType.UPDATE_GROUP, { participantId })
 
+  // Resolved on every write, including edits to an existing participant's
+  // email, so correcting an email re-links (or un-links) userId instead of
+  // leaving it pointing at whoever the old email used to resolve to.
+  const userIdByEmail = await findUserIdByEmail(
+    groupFormValues.participants.map((p) => p.email.trim().toLowerCase()),
+  )
+
   return prisma.group.update({
     where: { id: groupId },
     data: {
@@ -377,19 +415,29 @@ export async function updateGroup(
         ),
         updateMany: groupFormValues.participants
           .filter((participant) => participant.id !== undefined)
-          .map((participant) => ({
-            where: { id: participant.id },
-            data: {
-              name: participant.name,
-            },
-          })),
+          .map((participant) => {
+            const email = participant.email.trim().toLowerCase()
+            return {
+              where: { id: participant.id },
+              data: {
+                email,
+                name: participant.name,
+                userId: userIdByEmail.get(email) ?? null,
+              },
+            }
+          }),
         createMany: {
           data: groupFormValues.participants
             .filter((participant) => participant.id === undefined)
-            .map((participant) => ({
-              id: randomId(),
-              name: participant.name,
-            })),
+            .map((participant) => {
+              const email = participant.email.trim().toLowerCase()
+              return {
+                id: randomId(),
+                email,
+                name: participant.name,
+                userId: userIdByEmail.get(email) ?? null,
+              }
+            }),
         },
       },
     },
@@ -399,7 +447,11 @@ export async function updateGroup(
 export async function getGroup(groupId: string) {
   return prisma.group.findUnique({
     where: { id: groupId },
-    include: { participants: true },
+    include: {
+      participants: {
+        include: { user: { select: { name: true, image: true } } },
+      },
+    },
   })
 }
 
@@ -423,10 +475,24 @@ export async function getGroupExpenses(
       isReimbursement: true,
       originalAmount: true,
       originalCurrency: true,
-      paidBy: { select: { id: true, name: true } },
+      paidBy: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          user: { select: { name: true, image: true } },
+        },
+      },
       paidFor: {
         select: {
-          participant: { select: { id: true, name: true } },
+          participant: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+              user: { select: { name: true, image: true } },
+            },
+          },
           shares: true,
         },
       },

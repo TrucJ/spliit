@@ -4,6 +4,7 @@ import {
   getGroupExpenses,
 } from '@/lib/api'
 import { getMonthlyCategorySpending } from '@/lib/monthly-spending'
+import { getParticipantDisplayName } from '@/lib/participant-display'
 import {
   filterExpensesByDateRange,
   getRecurringSpending,
@@ -15,7 +16,7 @@ import {
   getTotalActiveUserShare,
   getTotalGroupSpending,
 } from '@/lib/totals'
-import { baseProcedure } from '@/trpc/init'
+import { groupProcedure } from '@/trpc/routers/groups/group-procedure'
 import { z } from 'zod'
 
 /**
@@ -26,10 +27,9 @@ import { z } from 'zod'
  * Recurring stats are range-independent (they reflect the currently active
  * subscriptions) and come from a separate query.
  */
-export const getStatsOverviewProcedure = baseProcedure
+export const getStatsOverviewProcedure = groupProcedure
   .input(
     z.object({
-      groupId: z.string().min(1),
       participantId: z.string().optional(),
       from: z.string().optional(),
       to: z.string().optional(),
@@ -46,7 +46,10 @@ export const getStatsOverviewProcedure = baseProcedure
     const recurringExpenses = await getActiveRecurringExpenses(groupId)
 
     const expenses = filterExpensesByDateRange(allExpenses, from, to)
-    const participants = group?.participants ?? []
+    const participants = (group?.participants ?? []).map((participant) => ({
+      id: participant.id,
+      name: getParticipantDisplayName(participant),
+    }))
 
     return {
       totalGroupSpendings: getTotalGroupSpending(expenses),

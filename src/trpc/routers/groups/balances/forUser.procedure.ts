@@ -1,6 +1,7 @@
 import { getGroup, getGroupExpenses } from '@/lib/api'
 import { getBalances } from '@/lib/balances'
 import { MAX_GROUPS_PER_QUERY } from '@/lib/group-query-limits'
+import { isGroupParticipant } from '@/trpc/routers/groups/group-procedure'
 import { baseProcedure } from '@/trpc/init'
 import { z } from 'zod'
 
@@ -11,6 +12,10 @@ import { z } from 'zod'
  * client passes the list of `{ groupId, participantId }` pairs it knows about
  * and receives the participant's net balance in each group, together with the
  * group's currency so the client can group amounts by currency.
+ *
+ * Takes a multi-group array input, not a single top-level groupId, so
+ * groupProcedure (T008) doesn't apply here (same shape as list.procedure.ts,
+ * T018's "excludes" note) — each pair is checked individually instead.
  */
 export const forUserBalancesProcedure = baseProcedure
   .input(
@@ -25,9 +30,12 @@ export const forUserBalancesProcedure = baseProcedure
         .max(MAX_GROUPS_PER_QUERY),
     }),
   )
-  .query(async ({ input: { groups } }) => {
+  .query(async ({ input: { groups }, ctx }) => {
+    const email = ctx.session?.user?.email
     const balances = await Promise.all(
       groups.map(async ({ groupId, participantId }) => {
+        if (!email || !(await isGroupParticipant(groupId, email))) return null
+
         const group = await getGroup(groupId)
         if (!group) return null
 
@@ -45,7 +53,7 @@ export const forUserBalancesProcedure = baseProcedure
           currency: group.currency,
           currencyCode: group.currencyCode,
           participantId,
-          participantName: participant.name,
+          participantName: participant.name ?? participant.email,
           amount,
         }
       }),

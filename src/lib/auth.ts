@@ -1,3 +1,4 @@
+import { linkParticipantsToUser } from '@/lib/auth-link-participant'
 import { env } from '@/lib/env'
 import { prisma } from '@/lib/prisma'
 import { PrismaAdapter } from '@auth/prisma-adapter'
@@ -23,13 +24,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   },
   events: {
     async signIn({ user }) {
-      if (!user.email) return
+      if (!user.email || !user.id) return
       // research.md Decision 7/9, FR-014: retroactively link any Participant
       // rows this email was added to before it ever signed in.
-      await prisma.participant.updateMany({
-        where: { email: user.email.toLowerCase(), userId: null },
-        data: { userId: user.id },
-      })
+      await linkParticipantsToUser(user.email, user.id)
     },
   },
 })

@@ -1,7 +1,8 @@
 'use client'
 
 import { Button } from '@/components/ui/button'
-import { ActivityType, Participant } from '@/generated/prisma/browser'
+import { ActivityType } from '@/generated/prisma/browser'
+import { getParticipantDisplayName } from '@/lib/participant-display'
 import { cn, DateTimeStyle, formatDate } from '@/lib/utils'
 import { AppRouterOutput } from '@/trpc/routers/_app'
 import { ChevronRight } from 'lucide-react'
@@ -15,7 +16,11 @@ export type Activity =
 type Props = {
   groupId: string
   activity: Activity
-  participant?: Participant
+  participant?: {
+    name: string | null
+    email: string
+    user?: { name: string | null; image: string | null } | null
+  }
   dateStyle: DateTimeStyle
 }
 
@@ -57,7 +62,10 @@ export function ActivityItem({
   const locale = useLocale()
 
   const expenseExists = activity.expense !== undefined
-  const summary = useSummary(activity, participant?.name)
+  const summary = useSummary(
+    activity,
+    participant ? getParticipantDisplayName(participant) : undefined,
+  )
 
   return (
     <div

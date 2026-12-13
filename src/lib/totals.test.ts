@@ -328,7 +328,7 @@ describe('getSpendingByParticipant', () => {
           { participant: { id: 'alice', name: 'Alice' }, shares: 1 },
           { participant: { id: 'bob', name: 'Bob' }, shares: 1 },
         ],
-      }),
+      } as Partial<Expense>),
     ]
 
     const result = getSpendingByParticipant(participants, expenses)

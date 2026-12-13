@@ -134,13 +134,13 @@
     },
     "Participants": {
       "title": "Participants",
-      "description": "Enter the name for each participant.",
+      "description": "Enter the email address for each participant. They’ll be able to access this group once signed in with that address.",
       "protectedParticipant": "This participant is part of expenses, and can not be removed.",
+      "emailLabel": "Email",
+      "emailPlaceholder": "name@example.com",
+      "nameLabel": "Display name (optional)",
       "new": "New",
-      "add": "Add participant",
-      "John": "John",
-      "Jane": "Jane",
-      "Jack": "Jack"
+      "add": "Add participant"
     },
     "Settings": {
       "title": "Local settings",
@@ -495,6 +495,8 @@
     "max5000": "Enter at most 5,000 characters.",
     "max10000": "Enter at most 10,000 characters.",
     "duplicateParticipantName": "Another participant already has this name.",
+    "duplicateParticipantEmail": "Another participant already has this email.",
+    "invalidEmail": "Enter a valid email address.",
     "titleRequired": "Please enter a title.",
     "invalidNumber": "Invalid number.",
     "amountRequired": "You must enter an amount.",
@@ -593,5 +595,14 @@
     "updateTitle": "Update available",
     "updateDescription": "A new version of Spliit is available.",
     "reload": "Reload"
+  },
+  "Auth": {
+    "signIn": "Sign in with Google",
+    "signOut": "Sign out"
+  },
+  "GroupAccess": {
+    "signInPrompt": "Sign in with Google to view this group.",
+    "notAParticipant": "You are not a participant of this group.",
+    "notConfigured": "Sign-in isn’t configured yet for this deployment."
   }
 }

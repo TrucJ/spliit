@@ -1,4 +1,6 @@
 import { ApplePwaSplash } from '@/app/apple-pwa-splash'
+import { signInAction, signOutAction } from '@/components/auth/actions'
+import { SignInButton } from '@/components/auth/sign-in-button'
 import { LocaleSwitcher } from '@/components/locale-switcher'
 import { ProgressBar } from '@/components/progress-bar'
 import { ServiceWorkerRegistration } from '@/components/service-worker-registration'
@@ -8,9 +10,11 @@ import { Button } from '@/components/ui/button'
 import { Toaster } from '@/components/ui/toaster'
 import { Analytics } from '@/lib/analytics/analytics'
 import { getAnalyticsConfig } from '@/lib/analytics/config'
-import { effectiveBaseUrl } from '@/lib/env'
+import { auth } from '@/lib/auth'
+import { effectiveBaseUrl, env } from '@/lib/env'
 import { TRPCProvider } from '@/trpc/client'
 import type { Metadata, Viewport } from 'next'
+import type { Session } from 'next-auth'
 import { NextIntlClientProvider, useTranslations } from 'next-intl'
 import { getLocale, getMessages, getTranslations } from 'next-intl/server'
 import Image from 'next/image'
@@ -69,7 +73,13 @@ export const viewport: Viewport = {
   themeColor: '#047857',
 }
 
-function Content({ children }: { children: React.ReactNode }) {
+function Content({
+  children,
+  session,
+}: {
+  children: React.ReactNode
+  session: Session | null
+}) {
   const t = useTranslations()
   return (
     <TRPCProvider>
@@ -105,6 +115,13 @@ function Content({ children }: { children: React.ReactNode }) {
             </li>
             <li>
               <ThemeToggle />
+            </li>
+            <li>
+              <SignInButton
+                user={session?.user ?? null}
+                signIn={signInAction}
+                signOut={signOutAction}
+              />
             </li>
           </ul>
         </div>
@@ -161,6 +178,7 @@ export default async function RootLayout({
   const locale = await getLocale()
   const messages = await getMessages()
   const analyticsConfig = await getAnalyticsConfig()
+  const session = env.AUTH_SECRET ? await auth() : null
   return (
     <html
       lang={locale}
@@ -184,7 +202,7 @@ export default async function RootLayout({
               <Suspense>
                 <ProgressBar />
               </Suspense>
-              <Content>{children}</Content>
+              <Content session={session}>{children}</Content>
             </ThemeProvider>
           </Analytics>
         </NextIntlClientProvider>

@@ -40,7 +40,7 @@ export function ExpenseList() {
         localStorage.setItem(`${groupId}-activeUser`, 'None')
       } else {
         const userId = participants.find(
-          (p) => p.name === (activeUser || newUser),
+          (p) => p.email === (activeUser || newUser),
         )?.id
         if (userId) {
           localStorage.setItem(`${groupId}-activeUser`, userId)

@@ -22,6 +22,9 @@ if (process.env.S3_UPLOAD_ENDPOINT) {
   })
 }
 
+// Google profile avatars, shown next to the sign-in control.
+remotePatterns.push({ hostname: 'lh3.googleusercontent.com' })
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // Emit a self-contained server into .next/standalone, containing only the

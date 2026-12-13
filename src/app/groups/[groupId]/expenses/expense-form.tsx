@@ -44,6 +44,7 @@ import {
 } from '@/lib/currency-conversion'
 import { RuntimeFeatureFlags } from '@/lib/featureFlags'
 import { useActiveUser, useCurrencyRate } from '@/lib/hooks'
+import { getParticipantDisplayName } from '@/lib/participant-display'
 import { randomId } from '@/lib/random'
 import {
   EXPENSE_NOTES_MAX,
@@ -968,9 +969,9 @@ export function ExpenseForm({
                       />
                     </SelectTrigger>
                     <SelectContent>
-                      {group.participants.map(({ id, name }) => (
-                        <SelectItem key={id} value={id}>
-                          {name}
+                      {group.participants.map((participant) => (
+                        <SelectItem key={participant.id} value={participant.id}>
+                          {getParticipantDisplayName(participant)}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -1088,7 +1089,10 @@ export function ExpenseForm({
               name="paidFor"
               render={() => (
                 <FormItem className="sm:order-4 row-span-2 space-y-0">
-                  {group.participants.map(({ id, name }) => (
+                  {group.participants.map((participant) => {
+                    const { id } = participant
+                    const name = getParticipantDisplayName(participant)
+                    return (
                     <FormField
                       key={id}
                       control={form.control}
@@ -1180,7 +1184,8 @@ export function ExpenseForm({
                                               participant: {
                                                 id: participant,
                                                 name: '',
-                                                groupId: '',
+                                                email: '',
+                                                user: null,
                                               },
                                               shares:
                                                 form.watch('splitMode') ===
@@ -1365,7 +1370,8 @@ export function ExpenseForm({
                         )
                       }}
                     />
-                  ))}
+                  )
+                  })}
                   <FormMessage values={splitSumValues} />
                 </FormItem>
               )}

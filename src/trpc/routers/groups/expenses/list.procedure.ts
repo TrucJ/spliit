@@ -1,11 +1,10 @@
 import { getGroupExpenses } from '@/lib/api'
-import { baseProcedure } from '@/trpc/init'
+import { groupProcedure } from '@/trpc/routers/groups/group-procedure'
 import { z } from 'zod'
 
-export const listGroupExpensesProcedure = baseProcedure
+export const listGroupExpensesProcedure = groupProcedure
   .input(
     z.object({
-      groupId: z.string().min(1).max(64),
       cursor: z.number().int().min(0).optional(),
       limit: z.number().int().min(1).max(100).optional(),
       filter: z.string().max(200).optional(),

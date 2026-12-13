@@ -9,7 +9,7 @@ export const listGroupsProcedure = baseProcedure
       groupIds: z.array(z.string().min(1).max(64)).max(MAX_GROUPS_PER_QUERY),
     }),
   )
-  .query(async ({ input: { groupIds } }) => {
-    const groups = await getGroups(groupIds)
+  .query(async ({ input: { groupIds }, ctx }) => {
+    const groups = await getGroups(groupIds, ctx.session?.user?.email ?? null)
     return { groups }
   })

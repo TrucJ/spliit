@@ -19,6 +19,7 @@ import {
 import { Label } from '@/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { useMediaQuery } from '@/lib/hooks'
+import { getParticipantDisplayName } from '@/lib/participant-display'
 import { cn } from '@/lib/utils'
 import { trpc } from '@/trpc/client'
 import { AppRouterOutput } from '@/trpc/routers/_app'
@@ -127,7 +128,7 @@ function ActiveUserForm({
             <div key={participant.id} className="flex items-center space-x-2">
               <RadioGroupItem value={participant.id} id={participant.id} />
               <Label htmlFor={participant.id} className="flex-1">
-                {participant.name}
+                {getParticipantDisplayName(participant)}
               </Label>
             </div>
           ))}

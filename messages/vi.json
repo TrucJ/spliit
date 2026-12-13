@@ -127,13 +127,13 @@
     },
     "Participants": {
       "title": "Thành viên",
-      "description": "Điền tên các thành viên.",
+      "description": "Nhập địa chỉ email của từng thành viên. Họ sẽ truy cập được nhóm này sau khi đăng nhập bằng địa chỉ đó.",
       "protectedParticipant": "Thành viên này đã tham gia chi tiêu, không thể xóa.",
+      "emailLabel": "Email",
+      "emailPlaceholder": "name@example.com",
+      "nameLabel": "Tên hiển thị (không bắt buộc)",
       "new": "Thêm",
-      "add": "Thêm thành viên",
-      "John": "An",
-      "Jane": "Bình",
-      "Jack": "Cường"
+      "add": "Thêm thành viên"
     },
     "Settings": {
       "title": "Cài đặt cục bộ",
@@ -495,6 +495,8 @@
     "max5000": "Nhập tối đa 5.000 ký tự.",
     "max10000": "Nhập tối đa 10.000 ký tự.",
     "duplicateParticipantName": "Đã có thành viên khác dùng tên này.",
+    "duplicateParticipantEmail": "Đã có thành viên khác dùng email này.",
+    "invalidEmail": "Nhập một địa chỉ email hợp lệ.",
     "titleRequired": "Vui lòng nhập tiêu đề.",
     "invalidNumber": "Số không hợp lệ.",
     "amountRequired": "Bạn phải nhập số tiền.",
@@ -593,5 +595,14 @@
     "updateTitle": "Có bản cập nhật mới",
     "updateDescription": "Đã có phiên bản mới của Spliit.",
     "reload": "Tải lại"
+  },
+  "Auth": {
+    "signIn": "Đăng nhập bằng Google",
+    "signOut": "Đăng xuất"
+  },
+  "GroupAccess": {
+    "signInPrompt": "Đăng nhập bằng Google để xem nhóm này.",
+    "notAParticipant": "Bạn không phải là thành viên của nhóm này.",
+    "notConfigured": "Tính năng đăng nhập chưa được cấu hình cho bản triển khai này."
   }
 }

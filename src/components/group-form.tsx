@@ -79,18 +79,18 @@ export function GroupForm({
           information: group.information ?? '',
           currency: group.currency ?? '',
           currencyCode: group.currencyCode ?? '',
-          participants: group.participants,
+          participants: group.participants.map(({ id, email, name }) => ({
+            id,
+            email,
+            name: name ?? undefined,
+          })),
         }
       : {
           name: '',
           information: '',
           currency: '',
           currencyCode: defaultCurrencyCode, // TODO: derive from the locale when not configured
-          participants: [
-            { name: t('Participants.John') },
-            { name: t('Participants.Jane') },
-            { name: t('Participants.Jack') },
-          ],
+          participants: [{ email: '' }, { email: '' }],
         },
   })
   const { fields, append, remove } = useFieldArray({
@@ -106,7 +106,7 @@ export function GroupForm({
       const currentActiveUser =
         fields.find(
           (f) => f.id === localStorage.getItem(`${group?.id}-activeUser`),
-        )?.name || t('Settings.ActiveUserField.none')
+        )?.email || t('Settings.ActiveUserField.none')
       setActiveUser(currentActiveUser)
     }
   }, [t, activeUser, fields, group?.id])
@@ -114,7 +114,9 @@ export function GroupForm({
   const updateActiveUser = () => {
     if (!activeUser) return
     if (group?.id) {
-      const participant = group.participants.find((p) => p.name === activeUser)
+      const participant = group.participants.find(
+        (p) => p.email === activeUser,
+      )
       if (participant?.id) {
         localStorage.setItem(`${group.id}-activeUser`, participant.id)
       } else {
@@ -139,7 +141,7 @@ export function GroupForm({
           }
           await onSubmit(
             values,
-            group?.participants.find((p) => p.name === activeUser)?.id ??
+            group?.participants.find((p) => p.email === activeUser)?.id ??
               undefined,
           )
         })}
@@ -263,60 +265,74 @@ export function GroupForm({
           <CardContent>
             <ul className="flex flex-col gap-2">
               {fields.map((item, index) => (
-                <li key={item.key}>
+                <li key={item.key} className="flex gap-2">
                   <FormField
                     control={form.control}
-                    name={`participants.${index}.name`}
+                    name={`participants.${index}.email`}
                     render={({ field }) => (
-                      <FormItem>
+                      <FormItem className="flex-1">
                         <FormLabel className="sr-only">
-                          Participant #{index + 1}
+                          {t('Participants.emailLabel')} #{index + 1}
                         </FormLabel>
                         <FormControl>
-                          <div className="flex gap-2">
-                            <Input
-                              className="text-base"
-                              {...field}
-                              placeholder={t('Participants.new')}
-                            />
-                            {item.id &&
-                            protectedParticipantIds.includes(item.id) ? (
-                              <HoverCard>
-                                <HoverCardTrigger>
-                                  <Button
-                                    variant="ghost"
-                                    className="text-destructive-"
-                                    type="button"
-                                    size="icon"
-                                    disabled
-                                  >
-                                    <Trash2 className="w-4 h-4 text-destructive opacity-50" />
-                                  </Button>
-                                </HoverCardTrigger>
-                                <HoverCardContent
-                                  align="end"
-                                  className="text-sm"
-                                >
-                                  {t('Participants.protectedParticipant')}
-                                </HoverCardContent>
-                              </HoverCard>
-                            ) : (
-                              <Button
-                                variant="ghost"
-                                className="text-destructive"
-                                onClick={() => remove(index)}
-                                type="button"
-                                size="icon"
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </Button>
-                            )}
-                          </div>
+                          <Input
+                            className="text-base"
+                            type="email"
+                            {...field}
+                            placeholder={t('Participants.emailPlaceholder')}
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}
                   />
+                  <FormField
+                    control={form.control}
+                    name={`participants.${index}.name`}
+                    render={({ field }) => (
+                      <FormItem className="flex-1">
+                        <FormLabel className="sr-only">
+                          {t('Participants.nameLabel')} #{index + 1}
+                        </FormLabel>
+                        <FormControl>
+                          <Input
+                            className="text-base"
+                            {...field}
+                            placeholder={t('Participants.nameLabel')}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  {item.id && protectedParticipantIds.includes(item.id) ? (
+                    <HoverCard>
+                      <HoverCardTrigger>
+                        <Button
+                          variant="ghost"
+                          className="text-destructive-"
+                          type="button"
+                          size="icon"
+                          disabled
+                        >
+                          <Trash2 className="w-4 h-4 text-destructive opacity-50" />
+                        </Button>
+                      </HoverCardTrigger>
+                      <HoverCardContent align="end" className="text-sm">
+                        {t('Participants.protectedParticipant')}
+                      </HoverCardContent>
+                    </HoverCard>
+                  ) : (
+                    <Button
+                      variant="ghost"
+                      className="text-destructive"
+                      onClick={() => remove(index)}
+                      type="button"
+                      size="icon"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  )}
                 </li>
               ))}
             </ul>
@@ -325,7 +341,7 @@ export function GroupForm({
             <Button
               variant="secondary"
               onClick={() => {
-                append({ name: '' })
+                append({ email: '' })
               }}
               type="button"
             >
@@ -360,13 +376,16 @@ export function GroupForm({
                       </SelectTrigger>
                       <SelectContent>
                         {[
-                          { name: t('Settings.ActiveUserField.none') },
+                          {
+                            email: t('Settings.ActiveUserField.none'),
+                            name: undefined,
+                          },
                           ...form.watch('participants'),
                         ]
-                          .filter((item) => item.name.length > 0)
-                          .map(({ name }) => (
-                            <SelectItem key={name} value={name}>
-                              {name}
+                          .filter((item) => item.email.length > 0)
+                          .map(({ email, name }) => (
+                            <SelectItem key={email} value={email}>
+                              {name || email}
                             </SelectItem>
                           ))}
                       </SelectContent>

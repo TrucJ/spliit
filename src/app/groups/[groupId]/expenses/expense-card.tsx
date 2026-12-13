@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Locale } from '@/i18n/request'
 import { getGroupExpenses } from '@/lib/api'
 import { Currency, getCurrency } from '@/lib/currency'
+import { getParticipantDisplayName } from '@/lib/participant-display'
 import { cn, formatCurrency, formatDateOnly } from '@/lib/utils'
 import { ChevronRight } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
@@ -32,14 +33,14 @@ function Participants({
       expense.paidFor.map((paidFor, index) => (
         <Fragment key={index}>
           {index !== 0 && <>, </>}
-          <strong>{paidFor.participant.name}</strong>
+          <strong>{getParticipantDisplayName(paidFor.participant)}</strong>
         </Fragment>
       ))
     )
 
   const participants = t.rich(key, {
     strong: (chunks) => <strong>{chunks}</strong>,
-    paidBy: expense.paidBy.name,
+    paidBy: getParticipantDisplayName(expense.paidBy),
     paidFor: () => paidFor,
     forCount: expense.paidFor.length,
   })
