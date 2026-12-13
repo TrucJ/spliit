@@ -33,8 +33,26 @@ const SPLIT_MODE_LABELS: Record<SplitMode, RegExp> = {
   BY_AMOUNT: /By amount/,
 }
 
-/** GroupForm ships with three participant rows pre-filled (John / Jane / Jack). */
-const PREFILLED_PARTICIPANTS = 3
+/** GroupForm ships with two empty participant rows pre-filled. */
+const PREFILLED_PARTICIPANTS = 2
+
+/** Deterministic per-name email: Participant.email is now required. */
+export function participantEmail(name: string): string {
+  return `${name.toLowerCase().replace(/[^a-z0-9]+/g, '.')}@e2e.test`
+}
+
+// Posts to a test-only route (compose.e2e.yaml-gated) that creates a real
+// database session, so FR-008's participant-email check passes without Google.
+export async function signInAs(page: Page, email: string): Promise<void> {
+  const response = await page.request.post('/api/e2e-sign-in', {
+    data: { email },
+  })
+  if (!response.ok()) {
+    throw new Error(
+      `/api/e2e-sign-in failed (${response.status()}): ${await response.text()}`,
+    )
+  }
+}
 
 /**
  * The expenses list URL.
@@ -54,6 +72,10 @@ export async function createGroup(
   page: Page,
   opts: { name: string; participants: string[] },
 ): Promise<string> {
+  // FR-008: entering the group right after creating it requires a signed-in
+  // participant, so sign in as the first participant before anything else.
+  await signInAs(page, participantEmail(opts.participants[0]))
+
   await page.goto('/groups/create')
 
   // fillStable doubles as the hydration gate: once RHF keeps a value, React is
@@ -63,7 +85,7 @@ export async function createGroup(
   for (let i = PREFILLED_PARTICIPANTS; i < opts.participants.length; i++) {
     await page.getByRole('button', { name: 'Add participant' }).click()
     await expect(
-      page.locator(`input[name="participants.${i}.name"]`),
+      page.locator(`input[name="participants.${i}.email"]`),
     ).toBeVisible()
   }
 
@@ -71,14 +93,18 @@ export async function createGroup(
   for (let i = PREFILLED_PARTICIPANTS - 1; i >= opts.participants.length; i--) {
     const row = page
       .locator('li')
-      .filter({ has: page.locator(`input[name="participants.${i}.name"]`) })
+      .filter({ has: page.locator(`input[name="participants.${i}.email"]`) })
     await row.getByRole('button').click()
     await expect(
-      page.locator(`input[name="participants.${i}.name"]`),
+      page.locator(`input[name="participants.${i}.email"]`),
     ).toHaveCount(0)
   }
 
   for (let i = 0; i < opts.participants.length; i++) {
+    await fillStable(
+      page.locator(`input[name="participants.${i}.email"]`),
+      participantEmail(opts.participants[i]),
+    )
     await fillStable(
       page.locator(`input[name="participants.${i}.name"]`),
       opts.participants[i],

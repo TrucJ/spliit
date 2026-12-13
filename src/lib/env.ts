@@ -168,9 +168,8 @@ const envSchema = z
       interpretBlankEnvVarAsUndefined,
       z.string().optional(),
     ),
-    // Google sign-in (research.md Decision 1/4). The Google provider is only
-    // registered when both client vars are set; AUTH_SECRET signs session
-    // cookies and is checked independently before any `auth()` call.
+    // Google sign-in (research.md Decision 1/4): the provider registers only
+    // when both client vars are set; AUTH_SECRET is checked separately before `auth()`.
     GOOGLE_CLIENT_ID: z.preprocess(
       interpretBlankEnvVarAsUndefined,
       z.string().optional(),
@@ -183,6 +182,9 @@ const envSchema = z
       interpretBlankEnvVarAsUndefined,
       z.string().optional(),
     ),
+    // Enables /api/e2e-sign-in, which lets the Playwright suite fake a signed-in
+    // session without a real Google round trip. Only compose.e2e.yaml sets this.
+    E2E_TEST_AUTH: z.preprocess(interpretEnvVarAsBool, z.boolean().default(false)),
   })
   .superRefine((env, ctx) => {
     // Either spelling enables the feature, so either has to satisfy the

@@ -4,6 +4,7 @@ import {
   expectBalance,
   openTab,
   paidForRow,
+  participantEmail,
   uniqueSuffix,
 } from './app'
 import { expect, test } from './fixtures'
@@ -34,6 +35,10 @@ test('renames a group and adds a participant afterwards', async ({ page }) => {
   await expect(aliceRow.getByRole('button')).toBeDisabled()
 
   await page.getByRole('button', { name: 'Add participant' }).click()
+  await fillStable(
+    page.locator('input[name="participants.3.email"]'),
+    participantEmail('Dave'),
+  )
   await fillStable(page.locator('input[name="participants.3.name"]'), 'Dave')
 
   // EditGroup saves in place rather than navigating.

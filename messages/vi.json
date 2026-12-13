@@ -598,7 +598,8 @@
   },
   "Auth": {
     "signIn": "Đăng nhập bằng Google",
-    "signOut": "Đăng xuất"
+    "signOut": "Đăng xuất",
+    "signInErrorMessage": "Đăng nhập không thành công. Bạn có thể thử lại."
   },
   "GroupAccess": {
     "signInPrompt": "Đăng nhập bằng Google để xem nhóm này.",

@@ -23,6 +23,12 @@ services:
       POSTGRES_PRISMA_URL: postgresql://postgres:e2e@db:5432/spliit_e2e
       POSTGRES_URL_NON_POOLING: postgresql://postgres:e2e@db:5432/spliit_e2e
       NEXT_TELEMETRY_DISABLED: '1'
+      # Placeholders, never dialed out to: no e2e test drives a real Google
+      # OAuth round trip; they only need to be non-empty so the app isn't "not configured".
+      GOOGLE_CLIENT_ID: e2e-test-client-id
+      GOOGLE_CLIENT_SECRET: e2e-test-client-secret
+      AUTH_SECRET: e2e-test-auth-secret-not-for-production-use
+      E2E_TEST_AUTH: '1'
     restart: 'no'
     depends_on:
       db:

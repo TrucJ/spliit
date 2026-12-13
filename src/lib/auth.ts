@@ -22,6 +22,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     strategy: 'database',
     maxAge: SESSION_MAX_AGE_SECONDS,
   },
+  // FR-009/FR-010: Auth.js's own error page is unstyled and has no retry;
+  // this route replaces it with one that has both.
+  pages: {
+    error: '/auth/error',
+  },
   events: {
     async signIn({ user }) {
       if (!user.email || !user.id) return

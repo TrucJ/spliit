@@ -598,7 +598,8 @@
   },
   "Auth": {
     "signIn": "Sign in with Google",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "signInErrorMessage": "Sign-in didn't go through. You can try again."
   },
   "GroupAccess": {
     "signInPrompt": "Sign in with Google to view this group.",

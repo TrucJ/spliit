@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma'
+import { checkGroupAccess } from '@/trpc/routers/groups/group-procedure'
 import { create as contentDisposition } from 'content-disposition'
 import { NextResponse } from 'next/server'
 
@@ -7,6 +8,14 @@ export async function GET(
   { params }: { params: Promise<{ groupId: string }> },
 ) {
   const { groupId } = await params
+
+  // FR-008 defense in depth: this route bypasses both the tRPC groupProcedure
+  // middleware and the page-level layout.tsx check, so it needs its own.
+  const access = await checkGroupAccess(groupId)
+  if (access.status !== 'ok') {
+    return NextResponse.json({ error: 'Invalid group ID' }, { status: 404 })
+  }
+
   const group = await prisma.group.findUnique({
     where: { id: groupId },
     select: {
