@@ -12,9 +12,8 @@ import { ExpenseFormValues, GroupFormValues } from '@/lib/schemas'
 // Re-exported for backwards compatibility with existing server-side importers.
 export { randomId }
 
-// research.md Decision 7 step 1: resolve each participant's userId by looking
-// up an existing User with that (lowercased) email, so a participant invited
-// by someone who already signed in before is linked immediately.
+// research.md Decision 7 step 1: resolves each participant's userId by email,
+// so someone already signed in before being invited is linked immediately.
 async function findUserIdByEmail(
   emails: string[],
 ): Promise<Map<string, string>> {
@@ -220,9 +219,8 @@ export async function getGroupExpensesParticipants(groupId: string) {
 }
 
 export async function getGroups(groupIds: string[], visitorEmail: string | null) {
-  // T036: a signed-out visitor, or one whose session email matches none of a
-  // group's participants, must not see that group's name/count leak via the
-  // "Recent groups" dashboard just because their browser remembers its id.
+  // A visitor must not see a group's name/count leak via "Recent groups"
+  // just because their browser remembers its id from before they had access.
   if (!visitorEmail) return []
 
   return (
@@ -395,9 +393,8 @@ export async function updateGroup(
 
   await logActivity(groupId, ActivityType.UPDATE_GROUP, { participantId })
 
-  // Resolved on every write, including edits to an existing participant's
-  // email, so correcting an email re-links (or un-links) userId instead of
-  // leaving it pointing at whoever the old email used to resolve to.
+  // Re-resolved on every write, including an edit to an existing email, so
+  // correcting it re-links userId instead of keeping the stale one.
   const userIdByEmail = await findUserIdByEmail(
     groupFormValues.participants.map((p) => p.email.trim().toLowerCase()),
   )

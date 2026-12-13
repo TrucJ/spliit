@@ -18,9 +18,9 @@ export const createTRPCContext = cache(async () => {
   /**
    * @see: https://trpc.io/docs/server/context
    */
-  // Guarded on AUTH_SECRET (Finding 1): a deployment missing it has no
-  // Session table guarantees, so every request would otherwise throw instead
-  // of degrading to "nobody can sign in".
+
+  // Guarded on AUTH_SECRET: a deployment missing it has no Session table, so
+  // this degrades to "nobody signed in" instead of every request throwing.
   const session = env.AUTH_SECRET ? await auth() : null
   return { session }
 })

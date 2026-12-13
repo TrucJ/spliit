@@ -12,11 +12,10 @@ import { z } from 'zod'
  * client passes the list of `{ groupId, participantId }` pairs it knows about
  * and receives the participant's net balance in each group, together with the
  * group's currency so the client can group amounts by currency.
- *
- * Takes a multi-group array input, not a single top-level groupId, so
- * groupProcedure (T008) doesn't apply here (same shape as list.procedure.ts,
- * T018's "excludes" note) — each pair is checked individually instead.
  */
+
+// Takes a multi-group array input, not a single groupId, so groupProcedure
+// doesn't apply (same shape as list.procedure.ts) — each pair is checked individually.
 export const forUserBalancesProcedure = baseProcedure
   .input(
     z.object({

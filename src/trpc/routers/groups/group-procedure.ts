@@ -22,9 +22,8 @@ export type GroupAccessResult =
   | { status: 'forbidden' }
   | { status: 'ok' }
 
-// Used by layout.tsx (T017) and list.procedure.ts/getGroups (T036), which
-// need the signed-out/forbidden/not-configured distinction for UI purposes
-// that groupProcedure's single UNAUTHORIZED/FORBIDDEN split doesn't carry.
+// Used by layout.tsx and list.procedure.ts/getGroups, which need the
+// signed-out/forbidden/not-configured split that groupProcedure doesn't carry.
 export async function checkGroupAccess(
   groupId: string,
 ): Promise<GroupAccessResult> {

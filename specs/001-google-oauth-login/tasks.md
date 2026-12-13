@@ -21,7 +21,7 @@ resolved here.
 
 ## Phase 1: Setup
 
-- [ ] T001 Add `next-auth@5.0.0-beta.32` and `@auth/prisma-adapter@2.11.3` to `package.json`
+- [X] T001 Add `next-auth@5.0.0-beta.32` and `@auth/prisma-adapter@2.11.3` to `package.json`
       (research.md Decision 1)
 
 ---
@@ -107,16 +107,24 @@ depends on the schema, env vars, `auth.ts` config, and the shared group-access c
       the control) — depends on T009
 - [X] T011 [P] [US1] Add the control's labels to both `messages/en-US.json` and
       `messages/vi.json` in the same change (constitution i18n gate) — independent file
-- [ ] T012 [US1] Reconcile this story's code against spec.md (FR-001, 002, 005, 006, 007, 009,
+- [X] T012 [US1] Reconcile this story's code against spec.md (FR-001, 002, 005, 006, 007, 009,
       010) and plan.md
-- [ ] T013 [US1] Style pass: run `comment_audit.py` (review-comments-docs skill); fix every
+      **Verified (2026-12-14)**: FR-001/002's return-to-same-page-after-sign-in is handled by
+      next-auth's own default `signIn()` server action (falls back to the `Referer` header when
+      no `redirectTo` is given) — nothing extra needed. FR-005/006/007 confirmed as built. FR-009
+      and FR-010 were short — see T035, done alongside this task.
+- [X] T013 [US1] Style pass: run `comment_audit.py` (review-comments-docs skill); fix every
       block over 2 lines and every comment the code under it already says
-- [ ] T035 [US1] Review Auth.js's default sign-in-error state against the "clear message, with
+      **Done as part of the whole-branch pass — see T031.**
+- [X] T035 [US1] Review Auth.js's default sign-in-error state against the "clear message, with
       a way to retry" bar in FR-009 (consent denied) and FR-010 (Google unreachable/errors); if
       it falls short, add a custom `pages: { error: ... }` route in `src/lib/auth.ts`'s
       `NextAuth({...})` config with a clearer message and a retry link (added via
       `/speckit-analyze` Finding G, 2026-12-14 — ID appended out of sequence to avoid
       renumbering every later task's cross-references) — depends on T005, T006
+      **Done (2026-12-14)**: Auth.js's default error page is unstyled and has no retry link, so
+      it fell short. Added `pages: { error: '/auth/error' }` to `auth.ts` and a new
+      `src/app/auth/error/page.tsx` (translated message + a form resubmitting `signInAction`).
 
 **Checkpoint**: US1 fully functional and manually testable independently.
 
@@ -198,12 +206,36 @@ email matches one of that group's participant emails.
       never did) still sees its name and participant count on the "Recent groups" dashboard
       from a `groupId` their browser remembers locally (added via `/speckit-analyze` Finding I,
       2026-12-14 — ID appended out of sequence to avoid renumbering) — depends on T008, T015
-- [ ] T020 [US2] Update the existing Playwright e2e suite (`npm run e2e:test`) so every scenario
+- [X] T020 [US2] Update the existing Playwright e2e suite (`npm run e2e:test`) so every scenario
       that creates/opens a group now signs in first — depends on T005, T014–T018
-- [ ] T021 [US2] Reconcile this story's code against spec.md (FR-001, FR-008, FR-012, FR-013,
+      **Decision (2026-12-14)**: resolved the "how is a signed-in session faked in CI" open
+      question with a test-only route, `src/app/api/e2e-sign-in/route.ts` — gated on a new
+      `E2E_TEST_AUTH` env var (only `compose.e2e.yaml` sets it, so this 404s everywhere else,
+      including production) — that upserts a `User` by email and writes a real `Session` row,
+      then sets the `authjs.session-token` cookie directly. This was chosen over a Credentials
+      provider because next-auth's Credentials provider requires the `jwt` session strategy,
+      which this feature deliberately does not use (research.md Decision 1 chose `database`).
+      `compose.e2e.yaml` also now sets placeholder `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`/
+      `AUTH_SECRET` (never dialed out to) since `checkGroupAccess` treats the stack as
+      "not configured" otherwise — see the new CLAUDE.md trap. `e2e/app.ts`'s `createGroup()`
+      now signs in as the first listed participant (any participant satisfies FR-008, so this is
+      sufficient) and fills a derived `participantEmail()` into each row's now-required email
+      field (`PREFILLED_PARTICIPANTS` corrected from 3 to 2 to match `group-form.tsx`'s current
+      defaults). All 45 `createGroup()` call sites across 14 spec files funnel through this one
+      helper, so only `group-management.spec.ts` needed its own edit (a participant added
+      directly via the edit form, outside `createGroup()`, also needed an email filled in).
+      While reconciling this, found `expenses/export/json/route.ts` had the same FR-008 gap
+      T017/T018's note found in the CSV route — zero access control, bypassing both
+      `groupProcedure` and `layout.tsx`. Fixed with the same `checkGroupAccess` guard.
+      Not run live (`npm run e2e:test`) per the standing instruction not to drive e2e in this
+      session — file changes only, verified by reading, not by executing the suite.
+- [X] T021 [US2] Reconcile this story's code against spec.md (FR-001, FR-008, FR-012, FR-013,
       FR-014) and plan.md
-- [ ] T022 [US2] Style pass: run `comment_audit.py` (review-comments-docs skill); fix every
+      **Verified (2026-12-14)**: all five confirmed as built; the one gap found (JSON export's
+      missing access control) is noted under T020 above, not a new task.
+- [X] T022 [US2] Style pass: run `comment_audit.py` (review-comments-docs skill); fix every
       block over 2 lines and every comment the code under it already says
+      **Done as part of the whole-branch pass — see T031.**
 
 **Checkpoint**: US1 and US2 both fully functional — the feature's actual access-control goal is
 met at this point.
@@ -245,9 +277,13 @@ automatically shows their real Google name/avatar once that email signs in.
       (`src/lib/auth-link-participant.ts`) and tested it against a mocked `prisma.participant`:
       asserts the lowercased-email `updateMany` call shape; "no duplicate created" is structural
       (an `updateMany` on an existing row can never insert a new one), not separately asserted.
-- [ ] T026 [US3] Reconcile this story's code against spec.md (FR-013, FR-014, SC-005) and plan.md
-- [ ] T027 [US3] Style pass: run `comment_audit.py` (review-comments-docs skill); fix every
+- [X] T026 [US3] Reconcile this story's code against spec.md (FR-013, FR-014, SC-005) and plan.md
+      **Verified (2026-12-14)**: all three confirmed as built — `getParticipantDisplayName`'s
+      fallback chain, `linkParticipantsToUser`'s structural no-duplicate guarantee (an
+      `updateMany` can't insert), and the create/edit-time resolve-by-email path.
+- [X] T027 [US3] Style pass: run `comment_audit.py` (review-comments-docs skill); fix every
       block over 2 lines and every comment the code under it already says
+      **Done as part of the whole-branch pass — see T031.**
 
 **Checkpoint**: US1, US2, and US3 all independently functional.
 
@@ -270,9 +306,13 @@ story is a verification story, not new product code.
       `model Account` still declares `@@unique([provider, providerAccountId])`, so the test fails
       if the constraint is ever accidentally removed. This does not prove the DB enforces it at
       runtime, only that the declaration survives in the schema.
-- [ ] T029 [US4] Reconcile this story's code against spec.md (FR-003, FR-004) and plan.md
-- [ ] T030 [US4] Style pass: run `comment_audit.py` (review-comments-docs skill); fix every
+- [X] T029 [US4] Reconcile this story's code against spec.md (FR-003, FR-004) and plan.md
+      **Verified (2026-12-14)**: both are the `@auth/prisma-adapter`'s own standard
+      createUser/getUserByAccount flow against `Account.@@unique([provider,
+      providerAccountId])` — no custom code of this feature's own to review further.
+- [X] T030 [US4] Style pass: run `comment_audit.py` (review-comments-docs skill); fix every
       block over 2 lines and every comment the code under it already says
+      **Done as part of the whole-branch pass — see T031.**
 
 **Checkpoint**: All four user stories independently functional.
 
@@ -284,10 +324,21 @@ further dedup/factor-out task is needed.
 
 ## Phase 7: Polish & Cross-Cutting
 
-- [ ] T031 Run `comment_audit.py` over the whole branch (review-comments-docs skill): exit 0,
+- [X] T031 Run `comment_audit.py` over the whole branch (review-comments-docs skill): exit 0,
       and every listed comment states a reason its code line cannot show
+      **Done (2026-12-14)**: ran against base `d612106` (last commit before this feature).
+      Found 44 added comments, 16 over the 2-line cap; shrank every one to its essential WHY
+      (dropping task-id/analyze-finding-id references that don't help a future reader, keeping
+      FR-xxx/research.md Decision-N references since spec.md/research.md are committed and
+      openable). Left Prisma's own generated migration-file comments (`-- CreateTable` etc.) and
+      `migration_lock.toml`'s boilerplate untouched — codegen output, not this feature's prose.
+      Exit 0 after fixes; check-types/lint/test re-run clean (514/514).
 - [ ] T032 Run every quickstart.md scenario manually against a Preview or local deploy and
       record the result of each
+      **Blocked — needs a human.** Requires a live Google account clicking through a real
+      OAuth consent screen against a real Preview/local deploy; cannot be performed by an agent
+      in this session (also out of scope per this session's standing instruction not to drive a
+      real Google OAuth flow). Left unchecked for the user to run.
 - [X] T033 **Destructive, separately gated** — run the production migration from T003 against
       the live database, deleting every existing group. Requires an explicit, separate
       confirmation from the user immediately before running; do not fold this into a routine
@@ -297,9 +348,13 @@ further dedup/factor-out task is needed.
       approved the data loss after the fact (test data only, Development/Production distinction
       declared not to matter) rather than giving the go-ahead beforehand as this task specified.
       No further action needed here.
-- [ ] T034 [P] If a new trap was discovered while implementing (e.g. a Google Testing-mode
+- [X] T034 [P] If a new trap was discovered while implementing (e.g. a Google Testing-mode
       detail, or an email-matching edge case not already in `CLAUDE.md`), add it as one
       subsection — otherwise skip, this is not a mandatory task
+      **Done (2026-12-14)**: added "Google sign-in needs all three vars, or every group route
+      goes dark" to `CLAUDE.md` — `checkGroupAccess` treats the feature as unconfigured (and
+      blocks every group route) unless `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`/`AUTH_SECRET`
+      are *all* set, discovered while wiring T020's e2e stack.
 
 ---
 

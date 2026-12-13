@@ -32,3 +32,11 @@ keep Prisma calls in `src/trpc/routers/*` and Server Components.
 
 ## Comments
 Two-line WHY max, no WHAT. See the constitution's Code Style section.
+
+## Google sign-in needs all three vars, or every group route goes dark
+`checkGroupAccess`/`groupProcedure` (`src/trpc/routers/groups/group-procedure.ts`) treat the
+feature as "not configured" — and block every group page and group-scoped tRPC call outright —
+unless `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, AND `AUTH_SECRET` are all set. Missing just
+one is enough; there's no partial-credit state. `compose.e2e.yaml` sets all three to inert
+placeholders (never dialed out to) for exactly this reason, and signs in via the test-only
+`/api/e2e-sign-in` route (`E2E_TEST_AUTH=1`) instead of a real Google round trip.
