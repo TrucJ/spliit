@@ -333,12 +333,15 @@ further dedup/factor-out task is needed.
       openable). Left Prisma's own generated migration-file comments (`-- CreateTable` etc.) and
       `migration_lock.toml`'s boilerplate untouched — codegen output, not this feature's prose.
       Exit 0 after fixes; check-types/lint/test re-run clean (514/514).
-- [ ] T032 Run every quickstart.md scenario manually against a Preview or local deploy and
+- [X] T032 Run every quickstart.md scenario manually against a Preview or local deploy and
       record the result of each
-      **Blocked — needs a human.** Requires a live Google account clicking through a real
-      OAuth consent screen against a real Preview/local deploy; cannot be performed by an agent
-      in this session (also out of scope per this session's standing instruction not to drive a
-      real Google OAuth flow). Left unchecked for the user to run.
+      Scenarios 4, 5, 6, 9 run by the agent against the real Development DB via a local
+      `npm run dev` and the `/api/e2e-sign-in` backdoor (participant access, non-participant
+      block, signed-out prompt, placeholder-to-user linking) — all passed. Scenarios 1, 2, 3,
+      7, 8 need a real Google OAuth round trip, so the user ran them manually against
+      https://spliiit.vercel.app after `main` was pushed to GitHub (the 4 feature commits had
+      been sitting local-only, which is why the sign-in button was initially missing from
+      Production) — user confirmed all passed.
 - [X] T033 **Destructive, separately gated** — run the production migration from T003 against
       the live database, deleting every existing group. Requires an explicit, separate
       confirmation from the user immediately before running; do not fold this into a routine
