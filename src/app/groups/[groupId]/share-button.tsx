@@ -14,6 +14,7 @@ import { Group } from '@/generated/prisma/browser'
 import { useBaseUrl } from '@/lib/hooks'
 import { Share } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import Link from 'next/link'
 
 type Props = {
   group: Group
@@ -48,6 +49,12 @@ export function ShareButton({ group }: Props) {
         <p>
           <strong>{t('warning')}</strong> {t('warningHelp')}
         </p>
+        <Link
+          href={`/groups/${group.id}/edit`}
+          className="text-sm text-primary underline underline-offset-2"
+        >
+          {t('manageParticipants')}
+        </Link>
       </PopoverContent>
     </Popover>
   )

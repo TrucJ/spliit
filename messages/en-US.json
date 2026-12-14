@@ -475,16 +475,17 @@
   },
   "Share": {
     "title": "Share",
-    "description": "For other participants to see the group and add expenses, share its URL with them.",
+    "description": "This link only works for people already added as a participant by email. To let someone new in, add their email first.",
     "copyLink": "Copy link",
     "shareLink": "Share link",
-    "warning": "Warning!",
-    "warningHelp": "Every person with the group URL will be able to see and edit expenses. Share with caution!",
+    "warning": "Note:",
+    "warningHelp": "Only the emails added as participants can open this group — sharing the link alone does not grant access.",
     "qrCode": {
       "title": "Share via QR Code",
       "description": "Scan this QR code to open the group on any device.",
       "download": "Download QR Code"
-    }
+    },
+    "manageParticipants": "Add or manage participants"
   },
   "SchemaErrors": {
     "min1": "Enter at least one character.",
@@ -599,7 +600,9 @@
   "Auth": {
     "signIn": "Sign in with Google",
     "signOut": "Sign out",
-    "signInErrorMessage": "Sign-in didn't go through. You can try again."
+    "signInErrorMessage": "Sign-in didn't go through. You can try again.",
+    "accountMenu": "Account menu",
+    "signedInAs": "Signed in as {email}"
   },
   "GroupAccess": {
     "signInPrompt": "Sign in with Google to view this group.",

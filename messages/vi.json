@@ -475,16 +475,17 @@
   },
   "Share": {
     "title": "Chia sẻ",
-    "description": "Để các thành viên khác xem được nhóm và thêm chi tiêu, hãy chia sẻ URL này với họ.",
+    "description": "Liên kết này chỉ hoạt động với người đã được thêm làm thành viên bằng email. Để thêm người mới, hãy thêm email của họ trước.",
     "copyLink": "Sao chép liên kết",
     "shareLink": "Chia sẻ liên kết",
-    "warning": "Cảnh báo!",
-    "warningHelp": "Bất kỳ ai có URL của nhóm đều có thể xem và chỉnh sửa chi tiêu. Hãy chia sẻ cẩn thận!",
+    "warning": "Lưu ý:",
+    "warningHelp": "Chỉ những email đã được thêm làm thành viên mới mở được nhóm này — chỉ chia sẻ liên kết thôi sẽ không cấp quyền truy cập.",
     "qrCode": {
       "title": "Chia sẻ qua mã QR",
       "description": "Quét mã QR này để mở nhóm trên bất kỳ thiết bị nào.",
       "download": "Tải mã QR"
-    }
+    },
+    "manageParticipants": "Thêm hoặc quản lý thành viên"
   },
   "SchemaErrors": {
     "min1": "Nhập ít nhất một ký tự.",
@@ -599,7 +600,9 @@
   "Auth": {
     "signIn": "Đăng nhập bằng Google",
     "signOut": "Đăng xuất",
-    "signInErrorMessage": "Đăng nhập không thành công. Bạn có thể thử lại."
+    "signInErrorMessage": "Đăng nhập không thành công. Bạn có thể thử lại.",
+    "accountMenu": "Menu tài khoản",
+    "signedInAs": "Đã đăng nhập: {email}"
   },
   "GroupAccess": {
     "signInPrompt": "Đăng nhập bằng Google để xem nhóm này.",
