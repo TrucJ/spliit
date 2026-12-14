@@ -46,11 +46,24 @@ async function findUserIdByEmail(
   return new Map(users.map((user) => [user.email!.toLowerCase(), user.id]))
 }
 
-export async function createGroup(groupFormValues: GroupFormValues) {
+export async function createGroup(
+  groupFormValues: GroupFormValues,
+  creatorEmail: string,
+) {
   const participants = groupFormValues.participants.map(({ email, name }) => ({
     email: email.trim().toLowerCase(),
     name,
   }))
+  // FR-003/FR-004: the creator is always a participant of their own group,
+  // and always starts as its Admin — fixes the lockout bug where omitting
+  // your own email left you unable to open the group you just created.
+  const normalizedCreatorEmail = creatorEmail.trim().toLowerCase()
+  const creatorAlreadyTyped = participants.some(
+    (p) => p.email === normalizedCreatorEmail,
+  )
+  if (!creatorAlreadyTyped) {
+    participants.push({ email: normalizedCreatorEmail, name: undefined })
+  }
   const userIdByEmail = await findUserIdByEmail(
     participants.map((p) => p.email),
   )
@@ -69,6 +82,7 @@ export async function createGroup(groupFormValues: GroupFormValues) {
             email,
             name,
             userId: userIdByEmail.get(email) ?? null,
+            isAdmin: email === normalizedCreatorEmail,
           })),
         },
       },

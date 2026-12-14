@@ -79,25 +79,35 @@ starts as its Admin.
 
 **Independent Test**: quickstart.md Scenarios 1, 2, 3.
 
-- [ ] T005 [US1] Update `createGroup` in `src/lib/api.ts` (research.md Decision 3): add a
+- [X] T005 [US1] Update `createGroup` in `src/lib/api.ts` (research.md Decision 3): add a
       required `creatorEmail` parameter; lowercase it; if it matches an email already typed into
       `groupFormValues.participants`, mark that row `isAdmin: true` (no duplicate row);
       otherwise append one more participant row for it, also `isAdmin: true` — every other row
       in the same submission keeps the schema default `false` — depends on T001, T002
-- [ ] T006 [US1] Update `src/trpc/routers/groups/create.procedure.ts`: switch from
+- [X] T006 [US1] Update `src/trpc/routers/groups/create.procedure.ts`: switch from
       `baseProcedure` to the new `authedProcedure` (T003), pass `ctx.session.user.email` into
       `createGroup` as `creatorEmail` — depends on T003, T005
-- [ ] T007 [P] [US1] Make `src/app/groups/create/page.tsx` an async server component that calls
+      **Note**: passes `ctx.email` (T003's narrowed field), not `ctx.session.user.email`.
+- [X] T007 [P] [US1] Make `src/app/groups/create/page.tsx` an async server component that calls
       `auth()` and renders the same sign-in-prompt shape as
       `src/app/groups/[groupId]/layout.tsx:42-61` (reusing the `GroupAccess.signInPrompt` key and
       `SignInButton`) before rendering `CreateGroup` (research.md Decision 2, FR-002) —
       independent file from T005/T006
-- [ ] T008 [P] [US1] Unit test (mocked Prisma, per this file's Tests note): `createGroup` marks
+- [X] T008 [P] [US1] Unit test (mocked Prisma, per this file's Tests note): `createGroup` marks
       the creator's row Admin when they typed their own email, and when they didn't — asserts no
       duplicate row is created either way — depends on T005
-- [ ] T009 [US1] Reconcile this story's code against spec.md (FR-002, FR-003, FR-004) and plan.md
-- [ ] T010 [US1] Style pass: run `comment_audit.py` (review-comments-docs skill); fix every
+      New file: `src/lib/create-group.test.ts` (2 tests; kept separate from `api.test.ts` to
+      avoid extending that file's already-narrow shared `jest.mock('./prisma', ...)`).
+- [X] T009 [US1] Reconcile this story's code against spec.md (FR-002, FR-003, FR-004) and plan.md
+      **Verified**: all three confirmed as built — sign-in gate on the create page +
+      `authedProcedure` (FR-002), creator auto-added without duplication (FR-003), creator-only
+      `isAdmin: true` at creation (FR-004).
+- [X] T010 [US1] Style pass: run `comment_audit.py` (review-comments-docs skill); fix every
       block over 2 lines and every comment the code under it already says
+      **Done**: `comment_audit.py` isn't available in this environment (it lives in the
+      `review-comments-docs` skill, not this repo) — reviewed every comment added in this phase
+      by hand instead; trimmed one 3-line comment in `create/page.tsx` to 2 lines, the rest were
+      already ≤2-line WHYs. Full whole-branch pass still happens at T031.
 
 **Checkpoint**: US1 fully functional and manually testable independently.
 
