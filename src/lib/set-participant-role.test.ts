@@ -1,13 +1,13 @@
 import { setParticipantRole } from './api'
 
 const mockCount = jest.fn()
-const mockUpdate = jest.fn()
+const mockUpdateMany = jest.fn()
 
 jest.mock('./prisma', () => ({
   prisma: {
     participant: {
       count: (...args: unknown[]) => mockCount(...args),
-      update: (...args: unknown[]) => mockUpdate(...args),
+      updateMany: (...args: unknown[]) => mockUpdateMany(...args),
     },
   },
 }))
@@ -16,7 +16,8 @@ jest.mock('./random', () => ({ randomId: () => 'random-id' }))
 describe('setParticipantRole', () => {
   beforeEach(() => {
     mockCount.mockReset()
-    mockUpdate.mockReset()
+    mockUpdateMany.mockReset()
+    mockUpdateMany.mockResolvedValue({ count: 1 })
   })
 
   it('rejects with CONFLICT when demoting the group\'s sole Admin', async () => {
@@ -24,14 +25,14 @@ describe('setParticipantRole', () => {
     await expect(
       setParticipantRole('group1', 'p1', false),
     ).rejects.toMatchObject({ code: 'CONFLICT' })
-    expect(mockUpdate).not.toHaveBeenCalled()
+    expect(mockUpdateMany).not.toHaveBeenCalled()
   })
 
   it('succeeds when demoting an Admin with a co-Admin present', async () => {
     mockCount.mockResolvedValue(1)
     await setParticipantRole('group1', 'p1', false)
-    expect(mockUpdate).toHaveBeenCalledWith({
-      where: { id: 'p1' },
+    expect(mockUpdateMany).toHaveBeenCalledWith({
+      where: { id: 'p1', groupId: 'group1' },
       data: { isAdmin: false },
     })
   })
@@ -39,9 +40,16 @@ describe('setParticipantRole', () => {
   it('succeeds when promoting anyone, without checking the Admin count', async () => {
     await setParticipantRole('group1', 'p2', true)
     expect(mockCount).not.toHaveBeenCalled()
-    expect(mockUpdate).toHaveBeenCalledWith({
-      where: { id: 'p2' },
+    expect(mockUpdateMany).toHaveBeenCalledWith({
+      where: { id: 'p2', groupId: 'group1' },
       data: { isAdmin: true },
     })
+  })
+
+  it('rejects with NOT_FOUND when participantId belongs to a different group', async () => {
+    mockUpdateMany.mockResolvedValue({ count: 0 })
+    await expect(
+      setParticipantRole('group1', 'participant-in-other-group', true),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' })
   })
 })

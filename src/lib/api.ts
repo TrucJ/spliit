@@ -247,10 +247,15 @@ export async function setParticipantRole(
   if (!isAdmin) {
     await assertKeepsAtLeastOneAdmin(groupId, [participantId])
   }
-  await prisma.participant.update({
-    where: { id: participantId },
+  // Scoped to groupId: participantId is caller-supplied, and prisma.participant.update()
+  // has no relation to check it against, unlike updateGroup's nested participants writes.
+  const { count } = await prisma.participant.updateMany({
+    where: { id: participantId, groupId },
     data: { isAdmin },
   })
+  if (count === 0) {
+    throw new TRPCError({ code: 'NOT_FOUND', message: 'Invalid participant ID' })
+  }
 }
 
 export async function getGroupExpensesParticipants(groupId: string) {
