@@ -6,8 +6,8 @@ const existingGroup = {
   currency: '$',
   currencyCode: 'USD',
   participants: [
-    { id: 'caller', name: 'Me' },
-    { id: 'other', name: 'Alice' },
+    { id: 'caller', name: 'Me', email: 'me@x.com' },
+    { id: 'other', name: 'Alice', email: 'alice@x.com' },
   ],
   // isGatedDiff only reads the fields above; cast past the rest of
   // getGroup's real return shape to keep this fixture small.
@@ -94,5 +94,37 @@ describe('isGatedDiff', () => {
         'caller',
       ),
     ).toBe(true)
+  })
+
+  it('is gated by changing someone else\'s email', () => {
+    expect(
+      isGatedDiff(
+        existingGroup,
+        {
+          ...baseFormValues,
+          participants: [
+            { id: 'caller', email: 'me@x.com', name: 'Me' },
+            { id: 'other', email: 'hijacked@x.com', name: 'Alice' },
+          ],
+        },
+        'caller',
+      ),
+    ).toBe(true)
+  })
+
+  it('is not gated by a non-Admin changing only their own email', () => {
+    expect(
+      isGatedDiff(
+        existingGroup,
+        {
+          ...baseFormValues,
+          participants: [
+            { id: 'caller', email: 'my-new-address@x.com', name: 'Me' },
+            { id: 'other', email: 'alice@x.com', name: 'Alice' },
+          ],
+        },
+        'caller',
+      ),
+    ).toBe(false)
   })
 })
