@@ -316,6 +316,17 @@
       "soleAdminDescription": "Bạn là Quản trị viên duy nhất của nhóm này. Hãy đặt một thành viên khác làm Quản trị viên trước."
     }
   },
+  "ParticipantRoleToggle": {
+    "promote": "Đặt làm Quản trị viên",
+    "demote": "Chuyển về Thành viên",
+    "promoteConfirm": "Cấp vai trò Quản trị viên cho thành viên này?",
+    "demoteConfirm": "Thu hồi vai trò Quản trị viên của thành viên này?",
+    "ErrorToast": {
+      "title": "Không thể thay đổi vai trò của thành viên này",
+      "description": "Đã có lỗi xảy ra. Hãy tải lại trang và thử lại.",
+      "soleAdminDescription": "Thành viên này là Quản trị viên duy nhất của nhóm. Hãy đặt một thành viên khác làm Quản trị viên trước."
+    }
+  },
   "DeleteGroupNotice": {
     "title": "Nhóm đang chờ xoá",
     "description": "Nhóm này đã được lên lịch xoá và sẽ bị xoá vĩnh viễn vào ngày {date}. Nếu muốn khôi phục, hãy bấm nút bên dưới.",

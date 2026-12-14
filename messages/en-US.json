@@ -187,6 +187,17 @@
       "soleAdminDescription": "You are the only Admin of this group. Promote another participant to Admin first."
     }
   },
+  "ParticipantRoleToggle": {
+    "promote": "Promote to Admin",
+    "demote": "Demote to Participant",
+    "promoteConfirm": "Grant this participant the Admin role?",
+    "demoteConfirm": "Revoke this participant's Admin role?",
+    "ErrorToast": {
+      "title": "Could not change this participant's role",
+      "description": "Something went wrong. Reload the page and try again.",
+      "soleAdminDescription": "This participant is the only Admin of this group. Promote another participant to Admin first."
+    }
+  },
   "DeleteGroupNotice": {
     "title": "Group scheduled for deletion",
     "description": "This group was scheduled for deletion and will be permanently deleted on {date}. If you want to restore it, click the button below.",

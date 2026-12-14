@@ -1,5 +1,6 @@
 import { DeleteGroupButton } from '@/components/delete-group-button'
 import { LeaveGroupButton } from '@/components/leave-group-button'
+import { ParticipantRoleToggle } from '@/components/participant-role-toggle'
 import { SubmitButton } from '@/components/submit-button'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -330,6 +331,13 @@ export function GroupForm({
                     <Badge variant="secondary">
                       {t('Participants.adminBadge')}
                     </Badge>
+                  )}
+                  {viewerIsAdmin && group && item.id && (
+                    <ParticipantRoleToggle
+                      groupId={group.id}
+                      participantId={item.id}
+                      isAdmin={!!isAdminRow}
+                    />
                   )}
                   {!canRemoveRow ? null : item.id &&
                     protectedParticipantIds.includes(item.id) ? (

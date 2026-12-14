@@ -239,6 +239,21 @@ export async function leaveGroup(groupId: string, participantId: string) {
   await prisma.participant.delete({ where: { id: participantId } })
 }
 
+// FR-007/FR-008: same no-activity-log reasoning as leaveGroup (T018).
+export async function setParticipantRole(
+  groupId: string,
+  participantId: string,
+  isAdmin: boolean,
+) {
+  if (!isAdmin) {
+    await assertKeepsAtLeastOneAdmin(groupId, [participantId])
+  }
+  await prisma.participant.update({
+    where: { id: participantId },
+    data: { isAdmin },
+  })
+}
+
 export async function getGroupExpensesParticipants(groupId: string) {
   const [payers, paidFor] = await Promise.all([
     prisma.expense.findMany({

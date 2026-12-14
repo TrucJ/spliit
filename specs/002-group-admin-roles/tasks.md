@@ -233,7 +233,7 @@ group to zero Admins.
 
 **Independent Test**: quickstart.md Scenarios 7, 8.
 
-- [ ] T025 [US3] Add `setParticipantRole(groupId, participantId, isAdmin: boolean)` to
+- [X] T025 [US3] Add `setParticipantRole(groupId, participantId, isAdmin: boolean)` to
       `src/lib/api.ts` (when `isAdmin: false` targets a current Admin, calls
       `assertKeepsAtLeastOneAdmin(groupId, [participantId])` first; writes the single column —
       no activity log entry, same reasoning as T018) and a new
@@ -242,19 +242,32 @@ group to zero Admins.
       `requireAdmin(ctx)` before writing); register `setRole` in
       `src/trpc/routers/groups/index.ts` (research.md Decision 7, FR-007/FR-008) — depends on
       T003, T004
-- [ ] T026 [US3] Create `src/components/participant-role-toggle.tsx` (same standalone-mutation
+- [X] T026 [US3] Create `src/components/participant-role-toggle.tsx` (same standalone-mutation
       shape as `delete-group-button.tsx`), calling the new `setRole` mutation; render it per
       participant row in `group-form.tsx`, visible only when `viewerIsAdmin` is `true` — depends
       on T015, T025
-- [ ] T027 [P] [US3] Add i18n keys to both `messages/en-US.json` and `messages/vi.json`:
+- [X] T027 [P] [US3] Add i18n keys to both `messages/en-US.json` and `messages/vi.json`:
       promote/demote button labels and any confirmation copy
-- [ ] T028 [P] [US3] Unit test (mocked Prisma): `setParticipantRole` rejects a non-Admin caller
+- [X] T028 [P] [US3] Unit test (mocked Prisma): `setParticipantRole` rejects a non-Admin caller
       with `403`; rejects demoting the group's sole Admin with `409`; succeeds when demoting an
       Admin with a co-Admin present, and when promoting anyone — depends on T025
-- [ ] T029 [US3] Reconcile this story's code against spec.md (FR-001, FR-007, FR-008's
+      **Scoping note**: `setParticipantRole` (the `lib/api.ts` function) has no caller-role
+      concept — the `403` is `requireAdmin(ctx)` in `set-role.procedure.ts`, already covered
+      generically for every Admin-gated procedure by `require-admin.test.ts` (T013). This test
+      covers `setParticipantRole` itself: the `409` sole-Admin demotion, successful demotion with
+      a co-Admin present, and successful promotion (which skips the Admin-count check entirely).
+- [X] T029 [US3] Reconcile this story's code against spec.md (FR-001, FR-007, FR-008's
       demotion-path) and plan.md
-- [ ] T030 [US3] Style pass: run `comment_audit.py` (review-comments-docs skill); fix every
+      **Done**: verified against FR-001 (`isAdmin` boolean, no third state), FR-007 (promote/
+      demote in one action; Scenario 8 confirms self-demote through the same control is intended,
+      which `participant-role-toggle.tsx` supports by rendering on every row, not only others'),
+      FR-008's demotion-path (`assertKeepsAtLeastOneAdmin` excluding the demoted participant),
+      and research.md Decisions 6/7's exact call shapes. No discrepancies found.
+- [X] T030 [US3] Style pass: run `comment_audit.py` (review-comments-docs skill); fix every
       block over 2 lines and every comment the code under it already says
+      **Done**: `comment_audit.py` unavailable in this environment (same as T010/T024) —
+      hand-reviewed every comment added in this phase; all were already ≤2-line WHYs, nothing to
+      trim. Full whole-branch pass still happens at T031.
 
 **Checkpoint**: All three user stories independently functional.
 
