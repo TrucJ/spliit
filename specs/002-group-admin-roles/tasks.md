@@ -280,13 +280,51 @@ factor-out task is needed beyond following that existing precedent.
 
 ## Phase 6: Polish & Cross-Cutting
 
-- [ ] T031 Run `comment_audit.py` over the whole branch (review-comments-docs skill): exit 0,
+- [X] T031 Run `comment_audit.py` over the whole branch (review-comments-docs skill): exit 0,
       and every listed comment states a reason its code line cannot show
-- [ ] T032 Run every quickstart.md scenario (1–10) manually against a Preview or local deploy
+      **Done**: `comment_audit.py` unavailable in this environment (same as T010/T024/T030) —
+      diffed the whole branch (`git diff 8672933..HEAD`, the commit before this feature started)
+      and hand-reviewed every added comment block. Found and trimmed one 3-line block in
+      `createGroup` (`api.ts`) to 2 lines; every other comment was already a ≤2-line WHY with no
+      restated code.
+- [X] T032 Run every quickstart.md scenario (1–10) manually against a Preview or local deploy
       and record the result of each
-- [ ] T033 [P] If a new trap is discovered while implementing (e.g. an interaction between the
+      **Done**: ran locally (`npm run dev`, `E2E_TEST_AUTH=1`, `ENABLE_GROUP_DELETION=1`,
+      `CRON_SECRET` set) against the real dev database (migration applied first via
+      `prisma migrate deploy`), driving the tRPC API directly with `curl` as two/three
+      `/api/e2e-sign-in` test accounts (no browser automation tool is available in this
+      environment, so the actual rendered DOM — FR-009's "hidden entirely" — was verified by code
+      review in T023/T029, not by a live screenshot).
+      - **Scenarios 1, 2**: confirmed — creator auto-added and marked Admin whether or not they
+        typed their own email; no duplicate row.
+      - **Scenario 3**: confirmed — `/groups/create` signed-out serves the sign-in-prompt payload
+        (`GroupAccess`/`notConfigured` keys), not the create form.
+      - **Scenario 4**: confirmed — all 7 gated actions return `403 FORBIDDEN` for a non-Admin,
+        called directly against the tRPC procedures.
+      - **Scenario 5**: confirmed — non-Admin's own-name rename succeeds; `groups.get` reports
+        `viewerIsAdmin: false` correctly.
+      - **Scenario 6**: confirmed — all 7 actions succeed for the Admin (add, remove, rename-
+        other, edit-settings, delete, restore, promote).
+      - **Scenario 7**: confirmed — promoting a participant grants them the 7 actions immediately;
+        demoting blocks them again.
+      - **Scenario 8**: confirmed — self-demote and self-leave as sole Admin both reject with
+        `409 CONFLICT`; both succeed once a co-Admin exists.
+      - **Scenario 9**: confirmed — a plain Participant leaves successfully with no Admin-count
+        check at all.
+      - **Scenario 10**: not independently re-exercised — spec.md states this is explicitly
+        out of scope (pre-existing expense-history behavior, untouched by this feature's code).
+      - Left for the user: real Google OAuth sign-in (this run used the `/api/e2e-sign-in`
+        backdoor for all accounts) and a real-browser visual check of the hidden-controls UI.
+      - Test data created during this run (`Quickstart Trip`, `Scenario2 Trip`, `Sole Admin Trip`
+        groups; `quickstart-{a,b,c}@example.com` users) was left in the dev database, consistent
+        with spec.md's existing "throwaway test data" precedent from Feature 1's own review.
+- [X] T033 [P] If a new trap is discovered while implementing (e.g. an interaction between the
       legacy `activeUser` picker and the real Admin check), add it as one `CLAUDE.md`
       subsection — otherwise skip, this is not a mandatory task
+      **Skipped**: no new trap worth a CLAUDE.md subsection surfaced. One oddity hit during T032's
+      manual API testing (a pre-existing `updateGroup` nested-write crash) turned out to be a
+      malformed-test-payload artifact (a participant resubmitted without its `id`), not reachable
+      through the real UI, so it doesn't qualify.
 
 ---
 

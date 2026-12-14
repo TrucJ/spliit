@@ -54,9 +54,8 @@ export async function createGroup(
     email: email.trim().toLowerCase(),
     name,
   }))
-  // FR-003/FR-004: the creator is always a participant of their own group,
-  // and always starts as its Admin — fixes the lockout bug where omitting
-  // your own email left you unable to open the group you just created.
+  // FR-003/FR-004: the creator is always a participant and Admin of their own
+  // group — fixes the lockout bug from omitting your own email at creation.
   const normalizedCreatorEmail = creatorEmail.trim().toLowerCase()
   const creatorAlreadyTyped = participants.some(
     (p) => p.email === normalizedCreatorEmail,
