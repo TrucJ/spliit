@@ -140,7 +140,8 @@
       "emailPlaceholder": "name@example.com",
       "nameLabel": "Display name (optional)",
       "new": "New",
-      "add": "Add participant"
+      "add": "Add participant",
+      "adminBadge": "Admin"
     },
     "Settings": {
       "title": "Local settings",
@@ -160,6 +161,12 @@
     "Delete": {
       "title": "Delete group",
       "description": "Deleting a group will result in a 30 days deactivation period, after which all data will be permanently deleted and unrecoverable."
+    },
+    "ErrorToast": {
+      "title": "Could not save the group",
+      "forbiddenDescription": "This change requires the Admin role.",
+      "conflictDescription": "A group must always have at least one Admin.",
+      "description": "Something went wrong. Reload the page and try again."
     }
   },
   "DeleteGroupButton": {
@@ -169,6 +176,15 @@
     "ErrorToast": {
       "title": "Could not delete the group",
       "description": "It may have been renamed or deleted in the meantime. Reload the page and try again."
+    }
+  },
+  "LeaveGroupButton": {
+    "title": "Leave group",
+    "description": "Do you really want to leave this group? You will no longer have access to it.",
+    "ErrorToast": {
+      "title": "Could not leave the group",
+      "description": "Something went wrong. Reload the page and try again.",
+      "soleAdminDescription": "You are the only Admin of this group. Promote another participant to Admin first."
     }
   },
   "DeleteGroupNotice": {

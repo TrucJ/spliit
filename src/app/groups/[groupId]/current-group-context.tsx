@@ -4,8 +4,20 @@ import { createContext, PropsWithChildren, useContext } from 'react'
 type Group = NonNullable<AppRouterOutput['groups']['get']['group']>
 
 type GroupContext =
-  | { isLoading: false; groupId: string; group: Group }
-  | { isLoading: true; groupId: string; group: undefined }
+  | {
+      isLoading: false
+      groupId: string
+      group: Group
+      viewerIsAdmin: boolean
+      viewerParticipantId: string
+    }
+  | {
+      isLoading: true
+      groupId: string
+      group: undefined
+      viewerIsAdmin: undefined
+      viewerParticipantId: undefined
+    }
 
 const CurrentGroupContext = createContext<GroupContext | null>(null)
 

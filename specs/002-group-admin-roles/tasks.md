@@ -121,7 +121,7 @@ outside the edit form); an Admin can do both.
 
 **Independent Test**: quickstart.md Scenarios 4, 5, 6, 9, 10.
 
-- [ ] T011 [US2] Update `src/trpc/routers/groups/update.procedure.ts` and `updateGroup` in
+- [X] T011 [US2] Update `src/trpc/routers/groups/update.procedure.ts` and `updateGroup` in
       `src/lib/api.ts` (research.md Decision 5): hoist the `getGroup(groupId)` fetch
       `updateGroup` already does internally (`src/lib/api.ts:391-392`) up into the procedure so
       it can diff *before* writing. Reject with `403 FORBIDDEN` when a non-Admin caller's
@@ -137,14 +137,21 @@ outside the edit form); an Admin can do both.
       (research.md Decision 5 note). When the removal set contains an Admin, call
       `assertKeepsAtLeastOneAdmin(groupId, <removed ids>)` (research.md Decision 6, FR-008)
       before writing — depends on T003, T004
-- [ ] T012 [US2] Add `requireAdmin(ctx)` to the top of
+- [X] T012 [US2] Add `requireAdmin(ctx)` to the top of
       `src/trpc/routers/groups/delete.procedure.ts` and `restore.procedure.ts`'s mutations
       (FR-005) — depends on T003
-- [ ] T013 [P] [US2] Unit test (mocked Prisma): `deleteGroupProcedure` and `restoreGroupProcedure`
+- [X] T013 [P] [US2] Unit test (mocked Prisma): `deleteGroupProcedure` and `restoreGroupProcedure`
       both reject a non-Admin caller with `403`; both succeed for an Admin — depends on T012
       *(added — `/speckit-analyze` Finding G2: SC-002 requires automated coverage of all 7
       Admin-only actions with zero exceptions; delete/restore had none)*
-- [ ] T014 [US2] Update `src/trpc/routers/groups/getDetails.procedure.ts` **and**
+      **Scoping note**: calling the real procedures under jest isn't feasible here — merely
+      importing `group-procedure.ts` pulls in `@/trpc/init` (configures `superjson`, ESM-only),
+      `@/lib/auth` (`@auth/prisma-adapter`, ESM-only) and `@/lib/prisma` (`pg`, needs
+      `TextEncoder`), none of which this repo's jest config can load, even with `prisma`/`auth`
+      mocked. Extracted `requireAdmin` — the one piece of logic both procedures gate on — into a
+      standalone `src/trpc/routers/groups/require-admin.ts` with no imports beyond `@trpc/server`,
+      and unit-tested that directly instead of the full procedures.
+- [X] T014 [US2] Update `src/trpc/routers/groups/getDetails.procedure.ts` **and**
       `src/trpc/routers/groups/get.procedure.ts` (research.md Decision 8): both add
       `viewerIsAdmin: ctx.participant.isAdmin` and `viewerParticipantId: ctx.participant.id` to
       their response. Thread the two new fields through `GroupContext`/`CurrentGroupProvider`
@@ -152,7 +159,7 @@ outside the edit form); an Admin can do both.
       `GroupLayoutClient` can read them, not only the edit-group form — depends on T003
       *(expanded — `/speckit-analyze` Finding G1: `get.procedure.ts` is a second, independent
       data path from `getDetails`, and the only one `DeleteGroupNotice` (T017) uses)*
-- [ ] T015 [US2] Update `src/components/group-form.tsx` (FR-009): accept new `viewerIsAdmin` and
+- [X] T015 [US2] Update `src/components/group-form.tsx` (FR-009): accept new `viewerIsAdmin` and
       `viewerParticipantId` props; render the **first** Card (name/`currencyCode`/currency/
       information fields) only when `viewerIsAdmin` is `true` — **not** the Card literally titled
       "Settings" further down, which holds only the pre-existing, role-independent `activeUser`
@@ -166,36 +173,53 @@ outside the edit form); an Admin can do both.
       *(corrected — `/speckit-analyze` Finding U1: "Settings card" was ambiguous with the file's
       literal `Settings.title` card, which is the wrong one; Finding U2: own-row remove-button
       behavior was unstated)*
-- [ ] T016 [US2] Update `src/app/groups/[groupId]/edit/edit-group.tsx`: pass `viewerIsAdmin` and
+- [X] T016 [US2] Update `src/app/groups/[groupId]/edit/edit-group.tsx`: pass `viewerIsAdmin` and
       `viewerParticipantId` from the `getDetails` query result into `GroupForm` — depends on
       T014, T015
-- [ ] T017 [US2] Update `src/app/groups/[groupId]/delete-group-notice.tsx`: render the Restore
+- [X] T017 [US2] Update `src/app/groups/[groupId]/delete-group-notice.tsx`: render the Restore
       button only when `useCurrentGroup().viewerIsAdmin` is `true` (FR-005, FR-009) — depends on
       T014 *(added — `/speckit-analyze` Finding G1: this is the one Admin-only action, "restore
       the group", whose only UI control lives outside `group-form.tsx` entirely)*
-- [ ] T018 [US2] Add `leaveGroup(groupId, participantId)` to `src/lib/api.ts` (calls
+- [X] T018 [US2] Add `leaveGroup(groupId, participantId)` to `src/lib/api.ts` (calls
       `assertKeepsAtLeastOneAdmin(groupId, [participantId])` first, then deletes that
       `Participant` row — no activity log entry; spec.md does not require one and no
       `ActivityType` value fits, see tasks.md header note) and a new
       `src/trpc/routers/groups/leave.procedure.ts` (`leaveGroupProcedure`, `groupProcedure`-based,
       no extra input, calls `leaveGroup(groupId, ctx.participant.id)`); register `leave` in
       `src/trpc/routers/groups/index.ts` (research.md Decision 7, FR-010) — depends on T003, T004
-- [ ] T019 [US2] Create `src/components/leave-group-button.tsx` (same standalone-mutation shape
+- [X] T019 [US2] Create `src/components/leave-group-button.tsx` (same standalone-mutation shape
       as `delete-group-button.tsx`), calling the new `leave` mutation; render it in
       `group-form.tsx`'s Participants card, visible to every participant regardless of role —
       depends on T015, T018
-- [ ] T020 [P] [US2] Add i18n keys to both `messages/en-US.json` and `messages/vi.json`
+- [X] T020 [P] [US2] Add i18n keys to both `messages/en-US.json` and `messages/vi.json`
       (constitution i18n gate): the `403` "requires Admin" message, the `409` zero-Admin message,
       the Admin badge label, and the Leave-group button/confirmation text
-- [ ] T021 [P] [US2] Unit test (mocked Prisma): the `update.procedure.ts` diff rejects a
+      **Note**: the 403/409 keys (`GroupForm.ErrorToast.*`) needed a consumer to be meaningful, so
+      this task also wired them into `edit-group.tsx`'s `onSubmit` catch — the one US2 write path
+      (`update.procedure.ts`) that can throw both and had no error toast at all before this
+      feature; `leaveGroup`'s 409 already has its own message in `LeaveGroupButton.ErrorToast`
+      (T019), and `delete`/`restore`'s pre-existing generic error toasts were left untouched.
+- [X] T021 [P] [US2] Unit test (mocked Prisma): the `update.procedure.ts` diff rejects a
       non-Admin's settings change, participant add, participant remove, and rename-someone-else
       with `403`; allows a non-Admin's own-name-only change — depends on T011
-- [ ] T022 [P] [US2] Unit test (mocked Prisma): `leaveGroup` rejects with `409` when the caller
+      **Scoping note**: same `@/trpc/init`/ESM blocker as T013. Extracted the diff predicate out
+      of `update.procedure.ts` into `is-gated-diff.ts`, importing `@/lib/api`/`@/lib/schemas`
+      **type-only** (erased at compile time, so no runtime module graph to mock at all), and
+      tested that directly instead of the full procedure.
+- [X] T022 [P] [US2] Unit test (mocked Prisma): `leaveGroup` rejects with `409` when the caller
       is the group's sole Admin; succeeds when they are not — depends on T018
-- [ ] T023 [US2] Reconcile this story's code against spec.md (FR-005, FR-006, FR-008's
+- [X] T023 [US2] Reconcile this story's code against spec.md (FR-005, FR-006, FR-008's
       removal-path, FR-009 — including the restore-button path, FR-010) and plan.md
-- [ ] T024 [US2] Style pass: run `comment_audit.py` (review-comments-docs skill); fix every
+      **Done**: verified against the Action Permission Table (all 7 gated actions 403 for
+      non-Admin, open actions unaffected), FR-008/FR-010's zero-Admin invariant (update's removed-
+      Admin diff, `leaveGroup`), FR-009's hide-entirely rule (including the restore-button path
+      per research.md Decision 8/Finding G1) and FR-010's own-row-never-has-remove-button rule.
+      No discrepancies found.
+- [X] T024 [US2] Style pass: run `comment_audit.py` (review-comments-docs skill); fix every
       block over 2 lines and every comment the code under it already says
+      **Done**: `comment_audit.py` unavailable in this environment (same as T010) — hand-reviewed
+      every comment added in this phase; trimmed `require-admin.ts` and `is-gated-diff.ts` from
+      3/5 lines to 2. Full whole-branch pass still happens at T031.
 
 **Checkpoint**: US1 and US2 both fully functional — the feature's actual access-control goal is
 met at this point.

@@ -133,7 +133,8 @@
       "emailPlaceholder": "name@example.com",
       "nameLabel": "Tên hiển thị (không bắt buộc)",
       "new": "Thêm",
-      "add": "Thêm thành viên"
+      "add": "Thêm thành viên",
+      "adminBadge": "Quản trị viên"
     },
     "Settings": {
       "title": "Cài đặt cục bộ",
@@ -153,6 +154,12 @@
     "Delete": {
       "title": "Xoá nhóm",
       "description": "Xoá nhóm sẽ khiến nhóm bị vô hiệu hoá trong 30 ngày, sau đó toàn bộ dữ liệu sẽ bị xoá vĩnh viễn và không thể khôi phục."
+    },
+    "ErrorToast": {
+      "title": "Không thể lưu nhóm",
+      "forbiddenDescription": "Thay đổi này yêu cầu vai trò Quản trị viên.",
+      "conflictDescription": "Một nhóm phải luôn có ít nhất một Quản trị viên.",
+      "description": "Đã có lỗi xảy ra. Hãy tải lại trang và thử lại."
     }
   },
   "ExpenseForm": {
@@ -298,6 +305,15 @@
     "ErrorToast": {
       "title": "Không thể xoá nhóm",
       "description": "Có thể nhóm đã bị đổi tên hoặc xoá trong lúc đó. Hãy tải lại trang và thử lại."
+    }
+  },
+  "LeaveGroupButton": {
+    "title": "Rời nhóm",
+    "description": "Bạn có chắc chắn muốn rời nhóm này? Bạn sẽ không còn quyền truy cập vào nhóm nữa.",
+    "ErrorToast": {
+      "title": "Không thể rời nhóm",
+      "description": "Đã có lỗi xảy ra. Hãy tải lại trang và thử lại.",
+      "soleAdminDescription": "Bạn là Quản trị viên duy nhất của nhóm này. Hãy đặt một thành viên khác làm Quản trị viên trước."
     }
   },
   "DeleteGroupNotice": {

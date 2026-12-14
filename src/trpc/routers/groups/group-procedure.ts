@@ -4,8 +4,10 @@ import { prisma } from '@/lib/prisma'
 import { baseProcedure } from '@/trpc/init'
 import { TRPCError } from '@trpc/server'
 import { z } from 'zod'
+import { ParticipantRole, requireAdmin } from './require-admin'
 
-export type ParticipantRole = { id: string; isAdmin: boolean }
+export type { ParticipantRole }
+export { requireAdmin }
 
 export async function findGroupParticipant(
   groupId: string,
@@ -55,11 +57,6 @@ export const groupProcedure = baseProcedure
     if (!participant) throw new TRPCError({ code: 'FORBIDDEN' })
     return next({ ctx: { ...ctx, participant } })
   })
-
-// Every Admin-only action in this feature calls this first.
-export function requireAdmin(ctx: { participant: ParticipantRole }) {
-  if (!ctx.participant.isAdmin) throw new TRPCError({ code: 'FORBIDDEN' })
-}
 
 // Group creation has no groupId yet, so groupProcedure's per-group lookup
 // doesn't apply — this only needs "is anyone signed in".

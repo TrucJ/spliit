@@ -1,5 +1,7 @@
 import { DeleteGroupButton } from '@/components/delete-group-button'
+import { LeaveGroupButton } from '@/components/leave-group-button'
 import { SubmitButton } from '@/components/submit-button'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -60,6 +62,9 @@ export type Props = {
   defaultCurrencyCode?: string
   /** Whether to offer deleting the group (ENABLE_GROUP_DELETION). */
   enableGroupDeletion?: boolean
+  /** Defaults to true: a group being created has no existing Admin to gate against. */
+  viewerIsAdmin?: boolean
+  viewerParticipantId?: string
 }
 
 export function GroupForm({
@@ -68,6 +73,8 @@ export function GroupForm({
   protectedParticipantIds = [],
   defaultCurrencyCode = 'USD',
   enableGroupDeletion = false,
+  viewerIsAdmin = true,
+  viewerParticipantId,
 }: Props) {
   const locale = useLocale()
   const t = useTranslations('GroupForm')
@@ -146,6 +153,7 @@ export function GroupForm({
           )
         })}
       >
+        {viewerIsAdmin && (
         <Card className="mb-4">
           <CardHeader>
             <CardTitle>{t('title')}</CardTitle>
@@ -256,6 +264,7 @@ export function GroupForm({
             </div>
           </CardContent>
         </Card>
+        )}
 
         <Card className="mb-4">
           <CardHeader>
@@ -264,8 +273,16 @@ export function GroupForm({
           </CardHeader>
           <CardContent>
             <ul className="flex flex-col gap-2">
-              {fields.map((item, index) => (
-                <li key={item.key} className="flex gap-2">
+              {fields.map((item, index) => {
+                const isOwnRow =
+                  !!item.id && item.id === viewerParticipantId
+                const canRenameRow = viewerIsAdmin || isOwnRow
+                const canRemoveRow = viewerIsAdmin && !isOwnRow
+                const isAdminRow = group?.participants.find(
+                  (p) => p.id === item.id,
+                )?.isAdmin
+                return (
+                <li key={item.key} className="flex gap-2 items-center">
                   <FormField
                     control={form.control}
                     name={`participants.${index}.email`}
@@ -286,26 +303,36 @@ export function GroupForm({
                       </FormItem>
                     )}
                   />
-                  <FormField
-                    control={form.control}
-                    name={`participants.${index}.name`}
-                    render={({ field }) => (
-                      <FormItem className="flex-1">
-                        <FormLabel className="sr-only">
-                          {t('Participants.nameLabel')} #{index + 1}
-                        </FormLabel>
-                        <FormControl>
-                          <Input
-                            className="text-base"
-                            {...field}
-                            placeholder={t('Participants.nameLabel')}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  {item.id && protectedParticipantIds.includes(item.id) ? (
+                  {canRenameRow ? (
+                    <FormField
+                      control={form.control}
+                      name={`participants.${index}.name`}
+                      render={({ field }) => (
+                        <FormItem className="flex-1">
+                          <FormLabel className="sr-only">
+                            {t('Participants.nameLabel')} #{index + 1}
+                          </FormLabel>
+                          <FormControl>
+                            <Input
+                              className="text-base"
+                              {...field}
+                              placeholder={t('Participants.nameLabel')}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  ) : (
+                    <div className="flex-1 text-sm px-3">{item.name}</div>
+                  )}
+                  {isAdminRow && (
+                    <Badge variant="secondary">
+                      {t('Participants.adminBadge')}
+                    </Badge>
+                  )}
+                  {!canRemoveRow ? null : item.id &&
+                    protectedParticipantIds.includes(item.id) ? (
                     <HoverCard>
                       <HoverCardTrigger>
                         <Button
@@ -334,20 +361,26 @@ export function GroupForm({
                     </Button>
                   )}
                 </li>
-              ))}
+                )
+              })}
             </ul>
           </CardContent>
-          <CardFooter>
-            <Button
-              variant="secondary"
-              onClick={() => {
-                append({ email: '' })
-              }}
-              type="button"
-            >
-              {t('Participants.add')}
-            </Button>
+          {(viewerIsAdmin || group) && (
+          <CardFooter className="gap-2">
+            {viewerIsAdmin && (
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  append({ email: '' })
+                }}
+                type="button"
+              >
+                {t('Participants.add')}
+              </Button>
+            )}
+            {group && <LeaveGroupButton groupId={group.id} />}
           </CardFooter>
+          )}
         </Card>
 
         <Card className="mb-4">
@@ -414,7 +447,7 @@ export function GroupForm({
           )}
         </div>
 
-        {enableGroupDeletion && group && !group.deleteAt && (
+        {enableGroupDeletion && group && !group.deleteAt && viewerIsAdmin && (
           <Card className="mt-8 border-red-700">
             <CardHeader>
               <CardTitle className="text-red-700">

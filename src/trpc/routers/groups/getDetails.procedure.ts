@@ -3,7 +3,7 @@ import { groupProcedure } from '@/trpc/routers/groups/group-procedure'
 import { TRPCError } from '@trpc/server'
 
 export const getGroupDetailsProcedure = groupProcedure.query(
-  async ({ input: { groupId } }) => {
+  async ({ ctx, input: { groupId } }) => {
     const group = await getGroup(groupId)
     if (!group) {
       throw new TRPCError({
@@ -13,6 +13,11 @@ export const getGroupDetailsProcedure = groupProcedure.query(
     }
 
     const participantsWithExpenses = await getGroupExpensesParticipants(groupId)
-    return { group, participantsWithExpenses }
+    return {
+      group,
+      participantsWithExpenses,
+      viewerIsAdmin: ctx.participant.isAdmin,
+      viewerParticipantId: ctx.participant.id,
+    }
   },
 )

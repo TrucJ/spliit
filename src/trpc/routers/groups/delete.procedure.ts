@@ -1,6 +1,9 @@
 import { scheduleGroupDeletion } from '@/lib/api'
 import { getRuntimeFeatureFlags } from '@/lib/featureFlags'
-import { groupProcedure } from '@/trpc/routers/groups/group-procedure'
+import {
+  groupProcedure,
+  requireAdmin,
+} from '@/trpc/routers/groups/group-procedure'
 import { TRPCError } from '@trpc/server'
 import { z } from 'zod'
 
@@ -11,7 +14,8 @@ export const deleteGroupProcedure = groupProcedure
       participantId: z.string().optional(),
     }),
   )
-  .mutation(async ({ input: { groupId, groupName, participantId } }) => {
+  .mutation(async ({ ctx, input: { groupId, groupName, participantId } }) => {
+    requireAdmin(ctx)
     // Restoring stays available while the feature is disabled, so that groups
     // scheduled before it was turned off can still be saved.
     const { enableGroupDeletion } = await getRuntimeFeatureFlags()

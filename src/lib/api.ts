@@ -232,6 +232,13 @@ export async function restoreGroup(groupId: string, participantId?: string) {
   await logActivity(groupId, ActivityType.RESTORE_GROUP, { participantId })
 }
 
+// FR-010: no activity log entry — no ActivityType value fits a participant
+// removing themselves, and spec.md does not require one.
+export async function leaveGroup(groupId: string, participantId: string) {
+  await assertKeepsAtLeastOneAdmin(groupId, [participantId])
+  await prisma.participant.delete({ where: { id: participantId } })
+}
+
 export async function getGroupExpensesParticipants(groupId: string) {
   const [payers, paidFor] = await Promise.all([
     prisma.expense.findMany({
@@ -421,12 +428,12 @@ export async function updateExpense(
 
 export async function updateGroup(
   groupId: string,
+  // Fetched and validated by the caller (update.procedure.ts), which also
+  // needs it to diff the submitted values before authorizing the write.
+  existingGroup: NonNullable<Awaited<ReturnType<typeof getGroup>>>,
   groupFormValues: GroupFormValues,
   participantId?: string,
 ) {
-  const existingGroup = await getGroup(groupId)
-  if (!existingGroup) throw new Error('Invalid group ID')
-
   await logActivity(groupId, ActivityType.UPDATE_GROUP, { participantId })
 
   // Re-resolved on every write, including an edit to an existing email, so

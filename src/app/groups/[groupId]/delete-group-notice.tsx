@@ -18,7 +18,7 @@ import { useState } from 'react'
 import { useCurrentGroup } from './current-group-context'
 
 export const DeleteGroupNotice = () => {
-  const { group, groupId } = useCurrentGroup()
+  const { group, groupId, viewerIsAdmin } = useCurrentGroup()
   const t = useTranslations('DeleteGroupNotice')
   const locale = useLocale()
   const { toast } = useToast()
@@ -65,7 +65,7 @@ export const DeleteGroupNotice = () => {
             : t('pastDeadline')}
         </CardDescription>
       </CardHeader>
-      {canRestore && (
+      {canRestore && viewerIsAdmin && (
         <CardContent>
           <Button
             variant="destructive"

@@ -28,8 +28,20 @@ export function GroupLayoutClient({
 
   const props =
     isLoading || !data?.group
-      ? { isLoading: true as const, groupId, group: undefined }
-      : { isLoading: false as const, groupId, group: data.group }
+      ? {
+          isLoading: true as const,
+          groupId,
+          group: undefined,
+          viewerIsAdmin: undefined,
+          viewerParticipantId: undefined,
+        }
+      : {
+          isLoading: false as const,
+          groupId,
+          group: data.group,
+          viewerIsAdmin: data.viewerIsAdmin,
+          viewerParticipantId: data.viewerParticipantId,
+        }
 
   if (isLoading) {
     return (
