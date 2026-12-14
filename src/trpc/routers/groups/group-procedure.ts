@@ -5,15 +5,23 @@ import { baseProcedure } from '@/trpc/init'
 import { TRPCError } from '@trpc/server'
 import { z } from 'zod'
 
+export type ParticipantRole = { id: string; isAdmin: boolean }
+
+export async function findGroupParticipant(
+  groupId: string,
+  email: string,
+): Promise<ParticipantRole | null> {
+  return prisma.participant.findFirst({
+    where: { groupId, email: email.toLowerCase() },
+    select: { id: true, isAdmin: true },
+  })
+}
+
 export async function isGroupParticipant(
   groupId: string,
   email: string,
 ): Promise<boolean> {
-  const participant = await prisma.participant.findFirst({
-    where: { groupId, email: email.toLowerCase() },
-    select: { id: true },
-  })
-  return participant !== null
+  return (await findGroupParticipant(groupId, email)) !== null
 }
 
 export type GroupAccessResult =
@@ -43,8 +51,20 @@ export const groupProcedure = baseProcedure
   .use(async ({ ctx, input, next }) => {
     const email = ctx.session?.user?.email
     if (!email) throw new TRPCError({ code: 'UNAUTHORIZED' })
-    if (!(await isGroupParticipant(input.groupId, email))) {
-      throw new TRPCError({ code: 'FORBIDDEN' })
-    }
-    return next()
+    const participant = await findGroupParticipant(input.groupId, email)
+    if (!participant) throw new TRPCError({ code: 'FORBIDDEN' })
+    return next({ ctx: { ...ctx, participant } })
   })
+
+// Every Admin-only action in this feature calls this first.
+export function requireAdmin(ctx: { participant: ParticipantRole }) {
+  if (!ctx.participant.isAdmin) throw new TRPCError({ code: 'FORBIDDEN' })
+}
+
+// Group creation has no groupId yet, so groupProcedure's per-group lookup
+// doesn't apply — this only needs "is anyone signed in".
+export const authedProcedure = baseProcedure.use(async ({ ctx, next }) => {
+  const email = ctx.session?.user?.email
+  if (!email) throw new TRPCError({ code: 'UNAUTHORIZED' })
+  return next({ ctx: { ...ctx, email } })
+})

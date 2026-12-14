@@ -8,9 +8,31 @@ import { prisma } from '@/lib/prisma'
 import { randomId } from '@/lib/random'
 import { nextRecurringDate, usesAnchorDay } from '@/lib/recurrence'
 import { ExpenseFormValues, GroupFormValues } from '@/lib/schemas'
+import { TRPCError } from '@trpc/server'
 
 // Re-exported for backwards compatibility with existing server-side importers.
 export { randomId }
+
+// FR-008/FR-010: shared by every action that can shrink a group's Admin set
+// (removing an Admin, leaving, demoting), so the invariant can't drift between them.
+export async function assertKeepsAtLeastOneAdmin(
+  groupId: string,
+  excludedParticipantIds: string[],
+) {
+  const remainingAdmins = await prisma.participant.count({
+    where: {
+      groupId,
+      isAdmin: true,
+      id: { notIn: excludedParticipantIds },
+    },
+  })
+  if (remainingAdmins === 0) {
+    throw new TRPCError({
+      code: 'CONFLICT',
+      message: 'A group must always have at least one Admin.',
+    })
+  }
+}
 
 // research.md Decision 7 step 1: resolves each participant's userId by email,
 // so someone already signed in before being invited is linked immediately.
