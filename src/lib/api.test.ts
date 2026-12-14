@@ -1,14 +1,15 @@
-import { getGroupExpenses, updateExpense } from './api'
+import { getGroupExpenses, updateExpense, updateGroup } from './api'
 import { prisma } from './prisma'
-import { ExpenseFormValues } from './schemas'
+import { ExpenseFormValues, GroupFormValues } from './schemas'
 
 jest.mock('./prisma', () => ({
   prisma: {
     $transaction: jest.fn(),
     activity: { create: jest.fn() },
     expense: { findMany: jest.fn(), findUnique: jest.fn(), update: jest.fn() },
-    group: { findUnique: jest.fn() },
+    group: { findUnique: jest.fn(), update: jest.fn() },
     recurringExpenseLink: { findMany: jest.fn() },
+    user: { findMany: jest.fn() },
   },
 }))
 
@@ -314,5 +315,56 @@ describe('updateExpense', () => {
       nextExpenseDate: new Date(Date.UTC(2025, 0, 22)),
       anchorDay: null,
     })
+  })
+})
+
+describe('updateGroup', () => {
+  beforeEach(() => jest.clearAllMocks())
+
+  it('deletes a removed participant by id only, not the full relation record', async () => {
+    const existingGroup = {
+      id: 'group-1',
+      name: 'Group',
+      information: '',
+      currency: '$',
+      currencyCode: 'USD',
+      participants: [
+        {
+          id: 'participant-1',
+          name: null,
+          email: 'kept@example.com',
+          userId: null,
+          groupId: 'group-1',
+          isAdmin: true,
+          user: null,
+        },
+        {
+          id: 'participant-2',
+          name: null,
+          email: 'removed@example.com',
+          userId: null,
+          groupId: 'group-1',
+          isAdmin: false,
+          user: { name: 'Removed', image: null },
+        },
+      ],
+    } as never
+
+    const groupFormValues: GroupFormValues = {
+      name: 'Group',
+      information: '',
+      currency: '$',
+      currencyCode: 'USD',
+      participants: [{ id: 'participant-1', email: 'kept@example.com' }],
+    }
+
+    jest.mocked(prisma.user.findMany).mockResolvedValue([])
+
+    await updateGroup('group-1', existingGroup, groupFormValues)
+
+    expect(
+      jest.mocked(prisma.group.update).mock.calls[0][0].data.participants!
+        .deleteMany,
+    ).toEqual([{ id: 'participant-2' }])
   })
 })

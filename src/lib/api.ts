@@ -464,9 +464,11 @@ export async function updateGroup(
       currency: groupFormValues.currency,
       currencyCode: groupFormValues.currencyCode,
       participants: {
-        deleteMany: existingGroup.participants.filter(
-          (p) => !groupFormValues.participants.some((p2) => p2.id === p.id),
-        ),
+        deleteMany: existingGroup.participants
+          .filter(
+            (p) => !groupFormValues.participants.some((p2) => p2.id === p.id),
+          )
+          .map((p) => ({ id: p.id })),
         updateMany: groupFormValues.participants
           .filter((participant) => participant.id !== undefined)
           .map((participant) => {
