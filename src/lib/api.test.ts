@@ -1,4 +1,4 @@
-import { getGroupExpenses, updateExpense, updateGroup } from './api'
+import { deleteExpense, getGroupExpenses, updateExpense, updateGroup } from './api'
 import { prisma } from './prisma'
 import { ExpenseFormValues, GroupFormValues } from './schemas'
 
@@ -6,7 +6,12 @@ jest.mock('./prisma', () => ({
   prisma: {
     $transaction: jest.fn(),
     activity: { create: jest.fn() },
-    expense: { findMany: jest.fn(), findUnique: jest.fn(), update: jest.fn() },
+    expense: {
+      findMany: jest.fn(),
+      findFirst: jest.fn(),
+      update: jest.fn(),
+      delete: jest.fn(),
+    },
     group: { findUnique: jest.fn(), update: jest.fn() },
     recurringExpenseLink: { findMany: jest.fn() },
     user: { findMany: jest.fn() },
@@ -259,7 +264,7 @@ describe('updateExpense', () => {
       participants: [{ id: 'participant-1' }],
     } as never)
     jest
-      .mocked(prisma.expense.findUnique)
+      .mocked(prisma.expense.findFirst)
       .mockResolvedValue(existingExpense as never)
     await updateExpense('group-1', 'expense-1', values)
     return jest.mocked(prisma.expense.update).mock.calls[0][0].data
@@ -366,5 +371,32 @@ describe('updateGroup', () => {
       jest.mocked(prisma.group.update).mock.calls[0][0].data.participants!
         .deleteMany,
     ).toEqual([{ id: 'participant-2' }])
+  })
+})
+
+describe('deleteExpense', () => {
+  beforeEach(() => jest.clearAllMocks())
+
+  it('scopes its expense lookup to the given group, not just the expense id', async () => {
+    jest.mocked(prisma.expense.findFirst).mockResolvedValue({
+      id: 'expense-1',
+      title: 'Dinner',
+    } as never)
+
+    await deleteExpense('group-1', 'expense-1')
+
+    expect(jest.mocked(prisma.expense.findFirst).mock.calls[0][0]).toEqual(
+      expect.objectContaining({ where: { id: 'expense-1', groupId: 'group-1' } }),
+    )
+    expect(prisma.expense.delete).toHaveBeenCalled()
+  })
+
+  it('rejects with NOT_FOUND instead of deleting when the expense belongs to a different group', async () => {
+    jest.mocked(prisma.expense.findFirst).mockResolvedValue(null)
+
+    await expect(deleteExpense('group-1', 'expense-from-other-group')).rejects.toMatchObject(
+      { code: 'NOT_FOUND' },
+    )
+    expect(prisma.expense.delete).not.toHaveBeenCalled()
   })
 })
