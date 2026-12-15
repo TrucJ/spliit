@@ -545,7 +545,10 @@ export async function updateGroup(
       // (a $30.00 expense display as "3,000" once decimal digits go from 2
       // to 0). Expense.amount is the only field denominated in the group's
       // currency; originalAmount/conversionRate describe the expense's own
-      // original currency and must stay as entered.
+      // original currency and must stay as entered. BY_AMOUNT paidFor shares
+      // are also literal minor-unit currency amounts (unlike BY_SHARES/
+      // BY_PERCENTAGE, where shares are ratios independent of scale) that
+      // must keep summing to amount, so they're rescaled the same way.
       if (groupFormValues.currencyCode !== existingGroup.currencyCode) {
         const oldDigits = getCurrency(existingGroup.currencyCode).decimal_digits
         const newDigits = getCurrency(groupFormValues.currencyCode).decimal_digits
@@ -553,9 +556,11 @@ export async function updateGroup(
         if (digitsDiff > 0) {
           const factor = 10 ** digitsDiff
           await tx.$executeRaw`UPDATE "Expense" SET amount = amount * ${factor} WHERE "groupId" = ${groupId}`
+          await tx.$executeRaw`UPDATE "ExpensePaidFor" SET shares = shares * ${factor} WHERE "expenseId" IN (SELECT id FROM "Expense" WHERE "groupId" = ${groupId} AND "splitMode" = 'BY_AMOUNT')`
         } else if (digitsDiff < 0) {
           const divisor = 10 ** -digitsDiff
           await tx.$executeRaw`UPDATE "Expense" SET amount = ROUND(amount::numeric / ${divisor}) WHERE "groupId" = ${groupId}`
+          await tx.$executeRaw`UPDATE "ExpensePaidFor" SET shares = GREATEST(1, ROUND(shares::numeric / ${divisor})) WHERE "expenseId" IN (SELECT id FROM "Expense" WHERE "groupId" = ${groupId} AND "splitMode" = 'BY_AMOUNT')`
         }
       }
 

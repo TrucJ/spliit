@@ -417,11 +417,15 @@ describe('updateGroup', () => {
     await updateGroup('group-1', existingGroup, groupFormValues)
 
     // USD (2 decimal digits) -> JPY (0): a $30.00 expense (stored as 3000)
-    // must become 30, not stay 3000 and be misread as ¥3,000.
-    expect(prisma.$executeRaw).toHaveBeenCalledTimes(1)
-    const [sqlParts, divisor] = jest.mocked(prisma.$executeRaw).mock.calls[0]
-    expect((sqlParts as unknown as string[]).join('?')).toMatch(/ROUND/)
-    expect(divisor).toBe(100)
+    // must become 30, not stay 3000 and be misread as ¥3,000. Both the
+    // Expense.amount rescale and the BY_AMOUNT ExpensePaidFor.shares rescale
+    // use the same divisor.
+    expect(prisma.$executeRaw).toHaveBeenCalledTimes(2)
+    for (const call of jest.mocked(prisma.$executeRaw).mock.calls) {
+      const [sqlParts, divisor] = call
+      expect((sqlParts as unknown as string[]).join('?')).toMatch(/ROUND/)
+      expect(divisor).toBe(100)
+    }
   })
 
   it('does not rescale expense amounts when the new currency has the same decimal digits', async () => {
