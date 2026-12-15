@@ -40,6 +40,37 @@ export async function assertKeepsAtLeastOneAdmin(
   }
 }
 
+// Removing a Participant row cascades (onDelete: Cascade, see schema.prisma)
+// to every Expense they paid and every ExpensePaidFor row they're part of.
+// The edit form disables removal for such participants (protectedParticipantIds,
+// from getGroupExpensesParticipants), but that's a client-side hint only — a
+// crafted or racing request must be stopped here too, or it silently destroys
+// other participants' expense history along with the removed participant's.
+async function assertNoRemovedParticipantsHaveExpenses(
+  client: Prisma.TransactionClient,
+  groupId: string,
+  removedParticipantIds: string[],
+) {
+  if (removedParticipantIds.length === 0) return
+  const [paidByCount, paidForCount] = await Promise.all([
+    client.expense.count({
+      where: { groupId, paidById: { in: removedParticipantIds } },
+    }),
+    client.expensePaidFor.count({
+      where: {
+        participantId: { in: removedParticipantIds },
+        expense: { groupId },
+      },
+    }),
+  ])
+  if (paidByCount > 0 || paidForCount > 0) {
+    throw new TRPCError({
+      code: 'CONFLICT',
+      message: 'Cannot remove a participant who is part of an expense.',
+    })
+  }
+}
+
 // research.md Decision 7 step 1: resolves each participant's userId by email,
 // so someone already signed in before being invited is linked immediately.
 async function findUserIdByEmail(
@@ -483,22 +514,28 @@ export async function updateGroup(
     groupFormValues.participants.map((p) => p.email.trim().toLowerCase()),
   )
 
+  const removedParticipants = existingGroup.participants.filter(
+    (p) => !groupFormValues.participants.some((p2) => p2.id === p.id),
+  )
+
   // Checked in the same transaction as the write below (not by the caller
   // beforehand) so a concurrent Admin-removing action on this group can't
   // race this one past the invariant — see assertKeepsAtLeastOneAdmin.
-  const removedAdminIds = existingGroup.participants
-    .filter(
-      (p) =>
-        p.isAdmin &&
-        !groupFormValues.participants.some((p2) => p2.id === p.id),
-    )
+  const removedAdminIds = removedParticipants
+    .filter((p) => p.isAdmin)
     .map((p) => p.id)
+  const removedParticipantIds = removedParticipants.map((p) => p.id)
 
   return prisma.$transaction(
     async (tx) => {
       if (removedAdminIds.length > 0) {
         await assertKeepsAtLeastOneAdmin(tx, groupId, removedAdminIds)
       }
+      await assertNoRemovedParticipantsHaveExpenses(
+        tx,
+        groupId,
+        removedParticipantIds,
+      )
       return tx.group.update({
         where: { id: groupId },
         data: {
@@ -507,12 +544,7 @@ export async function updateGroup(
           currency: groupFormValues.currency,
           currencyCode: groupFormValues.currencyCode,
           participants: {
-            deleteMany: existingGroup.participants
-              .filter(
-                (p) =>
-                  !groupFormValues.participants.some((p2) => p2.id === p.id),
-              )
-              .map((p) => ({ id: p.id })),
+            deleteMany: removedParticipantIds.map((id) => ({ id })),
             updateMany: groupFormValues.participants
               .filter((participant) => participant.id !== undefined)
               .map((participant) => {

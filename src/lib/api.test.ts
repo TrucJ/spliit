@@ -11,7 +11,9 @@ jest.mock('./prisma', () => ({
       findFirst: jest.fn(),
       update: jest.fn(),
       delete: jest.fn(),
+      count: jest.fn(),
     },
+    expensePaidFor: { count: jest.fn() },
     group: { findUnique: jest.fn(), update: jest.fn() },
     participant: { count: jest.fn() },
     recurringExpenseLink: { findMany: jest.fn() },
@@ -411,6 +413,53 @@ describe('updateGroup', () => {
 
     jest.mocked(prisma.user.findMany).mockResolvedValue([])
     jest.mocked(prisma.participant.count).mockResolvedValue(0)
+
+    await expect(
+      updateGroup('group-1', existingGroup, groupFormValues),
+    ).rejects.toMatchObject({ code: 'CONFLICT' })
+    expect(prisma.group.update).not.toHaveBeenCalled()
+  })
+
+  it('rejects instead of deleting a removed participant who paid for or is owed on an expense', async () => {
+    const existingGroup = {
+      id: 'group-1',
+      name: 'Group',
+      information: '',
+      currency: '$',
+      currencyCode: 'USD',
+      participants: [
+        {
+          id: 'participant-1',
+          name: null,
+          email: 'kept@example.com',
+          userId: null,
+          groupId: 'group-1',
+          isAdmin: true,
+          user: null,
+        },
+        {
+          id: 'participant-2',
+          name: null,
+          email: 'removed@example.com',
+          userId: null,
+          groupId: 'group-1',
+          isAdmin: false,
+          user: null,
+        },
+      ],
+    } as never
+
+    const groupFormValues: GroupFormValues = {
+      name: 'Group',
+      information: '',
+      currency: '$',
+      currencyCode: 'USD',
+      participants: [{ id: 'participant-1', email: 'kept@example.com' }],
+    }
+
+    jest.mocked(prisma.user.findMany).mockResolvedValue([])
+    jest.mocked(prisma.expense.count).mockResolvedValue(1)
+    jest.mocked(prisma.expensePaidFor.count).mockResolvedValue(0)
 
     await expect(
       updateGroup('group-1', existingGroup, groupFormValues),
