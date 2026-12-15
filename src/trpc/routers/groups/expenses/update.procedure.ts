@@ -8,18 +8,15 @@ export const updateGroupExpenseProcedure = groupProcedure
     z.object({
       expenseId: z.string().min(1),
       expenseFormValues: expenseFormSchema,
-      participantId: z.string().optional(),
     }),
   )
   .mutation(
-    async ({
-      input: { expenseId, groupId, expenseFormValues, participantId },
-    }) => {
+    async ({ ctx, input: { expenseId, groupId, expenseFormValues } }) => {
       const expense = await updateExpense(
         groupId,
         expenseId,
         expenseFormValues,
-        participantId,
+        ctx.participant.id,
       )
       return { expenseId: expense.id }
     },

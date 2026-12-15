@@ -25,9 +25,9 @@ export const EditGroup = ({
   return (
     <GroupForm
       group={data?.group}
-      onSubmit={async (groupFormValues, participantId) => {
+      onSubmit={async (groupFormValues) => {
         try {
-          await mutateAsync({ groupId, participantId, groupFormValues })
+          await mutateAsync({ groupId, groupFormValues })
         } catch (error) {
           const code =
             error instanceof TRPCClientError ? error.data?.code : undefined

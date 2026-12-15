@@ -3,11 +3,10 @@ import {
   groupProcedure,
   requireAdmin,
 } from '@/trpc/routers/groups/group-procedure'
-import { z } from 'zod'
 
-export const restoreGroupProcedure = groupProcedure
-  .input(z.object({ participantId: z.string().optional() }))
-  .mutation(async ({ ctx, input: { groupId, participantId } }) => {
+export const restoreGroupProcedure = groupProcedure.mutation(
+  async ({ ctx, input: { groupId } }) => {
     requireAdmin(ctx)
-    await restoreGroup(groupId, participantId)
-  })
+    await restoreGroup(groupId, ctx.participant.id)
+  },
+)

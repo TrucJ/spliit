@@ -7,7 +7,6 @@ export const createGroupExpenseProcedure = groupProcedure
   .input(
     z.object({
       expenseFormValues: expenseFormSchema,
-      participantId: z.string().optional(),
       // Minted by the form with `randomId()` (a 21-character nanoid) so the
       // split it previews is the one the saved expense gets. Optional so
       // other callers keep getting a server-minted id.
@@ -18,13 +17,11 @@ export const createGroupExpenseProcedure = groupProcedure
     }),
   )
   .mutation(
-    async ({
-      input: { groupId, expenseFormValues, participantId, expenseId },
-    }) => {
+    async ({ ctx, input: { groupId, expenseFormValues, expenseId } }) => {
       const expense = await createExpense(
         expenseFormValues,
         groupId,
-        participantId,
+        ctx.participant.id,
         expenseId,
       )
       return { expenseId: expense.id }

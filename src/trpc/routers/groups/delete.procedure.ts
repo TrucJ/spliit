@@ -11,10 +11,9 @@ export const deleteGroupProcedure = groupProcedure
   .input(
     z.object({
       groupName: z.string().min(1),
-      participantId: z.string().optional(),
     }),
   )
-  .mutation(async ({ ctx, input: { groupId, groupName, participantId } }) => {
+  .mutation(async ({ ctx, input: { groupId, groupName } }) => {
     requireAdmin(ctx)
     // Restoring stays available while the feature is disabled, so that groups
     // scheduled before it was turned off can still be saved.
@@ -25,5 +24,5 @@ export const deleteGroupProcedure = groupProcedure
         message: 'Group deletion is not enabled on this instance.',
       })
     }
-    await scheduleGroupDeletion(groupId, groupName, participantId)
+    await scheduleGroupDeletion(groupId, groupName, ctx.participant.id)
   })

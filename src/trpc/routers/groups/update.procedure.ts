@@ -9,11 +9,10 @@ export const updateGroupProcedure = groupProcedure
   .input(
     z.object({
       groupFormValues: groupFormSchema,
-      participantId: z.string().optional(),
     }),
   )
   .mutation(
-    async ({ ctx, input: { groupId, groupFormValues, participantId } }) => {
+    async ({ ctx, input: { groupId, groupFormValues } }) => {
       const existingGroup = await getGroup(groupId)
       if (!existingGroup) {
         throw new TRPCError({ code: 'NOT_FOUND', message: 'Invalid group ID' })
@@ -31,6 +30,11 @@ export const updateGroupProcedure = groupProcedure
 
       // updateGroup checks the at-least-one-Admin invariant itself, inside
       // the same transaction as the write it gates.
-      await updateGroup(groupId, existingGroup, groupFormValues, participantId)
+      await updateGroup(
+        groupId,
+        existingGroup,
+        groupFormValues,
+        ctx.participant.id,
+      )
     },
   )
