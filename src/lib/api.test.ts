@@ -5,6 +5,7 @@ import { ExpenseFormValues, GroupFormValues } from './schemas'
 jest.mock('./prisma', () => ({
   prisma: {
     $transaction: jest.fn(),
+    $executeRaw: jest.fn(),
     activity: { create: jest.fn() },
     expense: {
       findMany: jest.fn(),
@@ -381,6 +382,81 @@ describe('updateGroup', () => {
       jest.mocked(prisma.group.update).mock.calls[0][0].data.participants!
         .deleteMany,
     ).toEqual([{ id: 'participant-2' }])
+  })
+
+  it('rescales stored expense amounts when the new currency has fewer decimal digits', async () => {
+    const existingGroup = {
+      id: 'group-1',
+      name: 'Group',
+      information: '',
+      currency: '$',
+      currencyCode: 'USD',
+      participants: [
+        {
+          id: 'participant-1',
+          name: null,
+          email: 'admin@example.com',
+          userId: null,
+          groupId: 'group-1',
+          isAdmin: true,
+          user: null,
+        },
+      ],
+    } as never
+
+    const groupFormValues: GroupFormValues = {
+      name: 'Group',
+      information: '',
+      currency: '¥',
+      currencyCode: 'JPY',
+      participants: [{ id: 'participant-1', email: 'admin@example.com' }],
+    }
+
+    jest.mocked(prisma.user.findMany).mockResolvedValue([])
+
+    await updateGroup('group-1', existingGroup, groupFormValues)
+
+    // USD (2 decimal digits) -> JPY (0): a $30.00 expense (stored as 3000)
+    // must become 30, not stay 3000 and be misread as ¥3,000.
+    expect(prisma.$executeRaw).toHaveBeenCalledTimes(1)
+    const [sqlParts, divisor] = jest.mocked(prisma.$executeRaw).mock.calls[0]
+    expect((sqlParts as unknown as string[]).join('?')).toMatch(/ROUND/)
+    expect(divisor).toBe(100)
+  })
+
+  it('does not rescale expense amounts when the new currency has the same decimal digits', async () => {
+    const existingGroup = {
+      id: 'group-1',
+      name: 'Group',
+      information: '',
+      currency: '$',
+      currencyCode: 'USD',
+      participants: [
+        {
+          id: 'participant-1',
+          name: null,
+          email: 'admin@example.com',
+          userId: null,
+          groupId: 'group-1',
+          isAdmin: true,
+          user: null,
+        },
+      ],
+    } as never
+
+    const groupFormValues: GroupFormValues = {
+      name: 'Group',
+      information: '',
+      currency: '€',
+      currencyCode: 'EUR',
+      participants: [{ id: 'participant-1', email: 'admin@example.com' }],
+    }
+
+    jest.mocked(prisma.user.findMany).mockResolvedValue([])
+
+    await updateGroup('group-1', existingGroup, groupFormValues)
+
+    expect(prisma.$executeRaw).not.toHaveBeenCalled()
   })
 
   it('rejects with CONFLICT when the diff removes the group\'s only Admin', async () => {

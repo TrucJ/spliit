@@ -5,6 +5,7 @@ import {
   RecurrenceRule,
   RecurringExpenseLink,
 } from '@/generated/prisma/client'
+import { getCurrency } from '@/lib/currency'
 import { prisma } from '@/lib/prisma'
 import { randomId } from '@/lib/random'
 import { nextRecurringDate, usesAnchorDay } from '@/lib/recurrence'
@@ -536,6 +537,28 @@ export async function updateGroup(
         groupId,
         removedParticipantIds,
       )
+
+      // CurrencyCodeField.editDescription promises amounts aren't converted
+      // except when the new currency's minor units differ from the old
+      // one's (e.g. USD, 2 decimal digits, to JPY, 0) — otherwise every
+      // stored amount would be silently reinterpreted at the wrong scale
+      // (a $30.00 expense display as "3,000" once decimal digits go from 2
+      // to 0). Expense.amount is the only field denominated in the group's
+      // currency; originalAmount/conversionRate describe the expense's own
+      // original currency and must stay as entered.
+      if (groupFormValues.currencyCode !== existingGroup.currencyCode) {
+        const oldDigits = getCurrency(existingGroup.currencyCode).decimal_digits
+        const newDigits = getCurrency(groupFormValues.currencyCode).decimal_digits
+        const digitsDiff = newDigits - oldDigits
+        if (digitsDiff > 0) {
+          const factor = 10 ** digitsDiff
+          await tx.$executeRaw`UPDATE "Expense" SET amount = amount * ${factor} WHERE "groupId" = ${groupId}`
+        } else if (digitsDiff < 0) {
+          const divisor = 10 ** -digitsDiff
+          await tx.$executeRaw`UPDATE "Expense" SET amount = ROUND(amount::numeric / ${divisor}) WHERE "groupId" = ${groupId}`
+        }
+      }
+
       return tx.group.update({
         where: { id: groupId },
         data: {
