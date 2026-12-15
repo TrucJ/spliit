@@ -172,11 +172,14 @@ export async function GET(
             shares.get(participant.id) ?? 0,
             currency,
           )
+          // Net balance (paid minus owed share), same as the balances tab's
+          // `total` — not just a signed share, which only happens to match it
+          // for a 2-participant even split and is wrong for every other case.
+          const paidAmount = isPaidByParticipant
+            ? +formatAmountAsDecimal(expense.amount, currency)
+            : 0
 
-          return [
-            participant.id,
-            participantAmountShare * (isPaidByParticipant ? 1 : -1),
-          ]
+          return [participant.id, paidAmount - participantAmountShare]
         }),
       ),
     }
