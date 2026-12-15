@@ -411,9 +411,14 @@ export function ExpenseForm({
   useEffect(() => {
     const splitMode = form.getValues().splitMode
 
-    // Only auto-balance for split mode 'Unevenly - By amount'
+    // Only auto-balance split modes with a fixed sum invariant: 'Unevenly -
+    // By amount' (must sum to the total) and 'Unevenly - By percentage'
+    // (must sum to 100%). Switching into either from a mode without that
+    // invariant (e.g. 'By shares') otherwise carries over share-ratio values
+    // that look like a valid split in the preview but fail the sum check on
+    // submit.
     if (
-      splitMode === 'BY_AMOUNT' &&
+      (splitMode === 'BY_AMOUNT' || splitMode === 'BY_PERCENTAGE') &&
       (form.getFieldState('paidFor').isDirty ||
         form.getFieldState('amount').isDirty)
     ) {
@@ -425,6 +430,7 @@ export function ExpenseForm({
         .filter(([, state]) => state === 'edited')
         .map(([id]) => id)
       let remainingAmount = totalAmount
+      let remainingBasisPoints = 10000
       let remainingParticipants = newPaidFor.length - editedParticipants.length
 
       newPaidFor = newPaidFor.map((participant) => {
@@ -432,6 +438,8 @@ export function ExpenseForm({
           const participantShare = Number(participant.shares) || 0
           if (splitMode === 'BY_AMOUNT') {
             remainingAmount -= participantShare
+          } else {
+            remainingBasisPoints -= Math.round(participantShare * 100)
           }
           return participant
         }
@@ -439,28 +447,50 @@ export function ExpenseForm({
       })
 
       if (remainingParticipants > 0) {
-        // Apportion in minor units so the auto-filled amounts add up to the
-        // total exactly. Dividing and rounding each one independently makes
-        // 95 across three participants come out as 31.67 three times, which
-        // the "amounts must add up" validation then rejects.
-        const amountsPerRemaining = distributeAmount(
-          amountAsMinorUnits(remainingAmount, groupCurrency),
-          remainingParticipants,
-        )
+        if (splitMode === 'BY_AMOUNT') {
+          // Apportion in minor units so the auto-filled amounts add up to the
+          // total exactly. Dividing and rounding each one independently makes
+          // 95 across three participants come out as 31.67 three times, which
+          // the "amounts must add up" validation then rejects.
+          const amountsPerRemaining = distributeAmount(
+            amountAsMinorUnits(remainingAmount, groupCurrency),
+            remainingParticipants,
+          )
 
-        let remainingIndex = 0
-        newPaidFor = newPaidFor.map((participant) => {
-          if (!editedParticipants.includes(participant.participant)) {
-            return {
-              ...participant,
-              shares: formatAmountAsDecimal(
-                amountsPerRemaining[remainingIndex++],
-                groupCurrency,
-              ), // Keep as string for consistent schema handling
+          let remainingIndex = 0
+          newPaidFor = newPaidFor.map((participant) => {
+            if (!editedParticipants.includes(participant.participant)) {
+              return {
+                ...participant,
+                shares: formatAmountAsDecimal(
+                  amountsPerRemaining[remainingIndex++],
+                  groupCurrency,
+                ), // Keep as string for consistent schema handling
+              }
             }
-          }
-          return participant
-        })
+            return participant
+          })
+        } else {
+          // Same apportionment, in basis points, so the auto-filled
+          // percentages add up to exactly 100% rather than 99.99/100.01.
+          const basisPointsPerRemaining = distributeAmount(
+            remainingBasisPoints,
+            remainingParticipants,
+          )
+
+          let remainingIndex = 0
+          newPaidFor = newPaidFor.map((participant) => {
+            if (!editedParticipants.includes(participant.participant)) {
+              return {
+                ...participant,
+                shares: (
+                  basisPointsPerRemaining[remainingIndex++] / 100
+                ).toString(),
+              }
+            }
+            return participant
+          })
+        }
       }
       form.setValue('paidFor', newPaidFor, { shouldValidate: true })
     }
