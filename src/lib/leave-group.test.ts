@@ -3,12 +3,17 @@ import { leaveGroup } from './api'
 const mockCount = jest.fn()
 const mockDelete = jest.fn()
 
+const tx = {
+  participant: {
+    count: (...args: unknown[]) => mockCount(...args),
+    delete: (...args: unknown[]) => mockDelete(...args),
+  },
+}
+
 jest.mock('./prisma', () => ({
   prisma: {
-    participant: {
-      count: (...args: unknown[]) => mockCount(...args),
-      delete: (...args: unknown[]) => mockDelete(...args),
-    },
+    $transaction: (callback: (tx: unknown) => unknown, _opts?: unknown) =>
+      callback(tx),
   },
 }))
 jest.mock('./random', () => ({ randomId: () => 'random-id' }))

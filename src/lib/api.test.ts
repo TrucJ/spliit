@@ -13,6 +13,7 @@ jest.mock('./prisma', () => ({
       delete: jest.fn(),
     },
     group: { findUnique: jest.fn(), update: jest.fn() },
+    participant: { count: jest.fn() },
     recurringExpenseLink: { findMany: jest.fn() },
     user: { findMany: jest.fn() },
   },
@@ -324,7 +325,14 @@ describe('updateExpense', () => {
 })
 
 describe('updateGroup', () => {
-  beforeEach(() => jest.clearAllMocks())
+  beforeEach(() => {
+    jest.clearAllMocks()
+    jest
+      .mocked(prisma.$transaction)
+      .mockImplementation(
+        ((callback: (tx: unknown) => unknown) => callback(prisma)) as never,
+      )
+  })
 
   it('deletes a removed participant by id only, not the full relation record', async () => {
     const existingGroup = {
@@ -371,6 +379,43 @@ describe('updateGroup', () => {
       jest.mocked(prisma.group.update).mock.calls[0][0].data.participants!
         .deleteMany,
     ).toEqual([{ id: 'participant-2' }])
+  })
+
+  it('rejects with CONFLICT when the diff removes the group\'s only Admin', async () => {
+    const existingGroup = {
+      id: 'group-1',
+      name: 'Group',
+      information: '',
+      currency: '$',
+      currencyCode: 'USD',
+      participants: [
+        {
+          id: 'participant-1',
+          name: null,
+          email: 'admin@example.com',
+          userId: null,
+          groupId: 'group-1',
+          isAdmin: true,
+          user: null,
+        },
+      ],
+    } as never
+
+    const groupFormValues: GroupFormValues = {
+      name: 'Group',
+      information: '',
+      currency: '$',
+      currencyCode: 'USD',
+      participants: [],
+    }
+
+    jest.mocked(prisma.user.findMany).mockResolvedValue([])
+    jest.mocked(prisma.participant.count).mockResolvedValue(0)
+
+    await expect(
+      updateGroup('group-1', existingGroup, groupFormValues),
+    ).rejects.toMatchObject({ code: 'CONFLICT' })
+    expect(prisma.group.update).not.toHaveBeenCalled()
   })
 })
 

@@ -1,4 +1,4 @@
-import { assertKeepsAtLeastOneAdmin, getGroup, updateGroup } from '@/lib/api'
+import { getGroup, updateGroup } from '@/lib/api'
 import { groupFormSchema } from '@/lib/schemas'
 import { groupProcedure } from '@/trpc/routers/groups/group-procedure'
 import { isGatedDiff } from '@/trpc/routers/groups/is-gated-diff'
@@ -29,17 +29,8 @@ export const updateGroupProcedure = groupProcedure
         })
       }
 
-      const removedAdminIds = existingGroup.participants
-        .filter(
-          (p) =>
-            p.isAdmin &&
-            !groupFormValues.participants.some((p2) => p2.id === p.id),
-        )
-        .map((p) => p.id)
-      if (removedAdminIds.length > 0) {
-        await assertKeepsAtLeastOneAdmin(groupId, removedAdminIds)
-      }
-
+      // updateGroup checks the at-least-one-Admin invariant itself, inside
+      // the same transaction as the write it gates.
       await updateGroup(groupId, existingGroup, groupFormValues, participantId)
     },
   )

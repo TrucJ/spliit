@@ -3,12 +3,20 @@ import { setParticipantRole } from './api'
 const mockCount = jest.fn()
 const mockUpdateMany = jest.fn()
 
+const tx = {
+  participant: {
+    count: (...args: unknown[]) => mockCount(...args),
+    updateMany: (...args: unknown[]) => mockUpdateMany(...args),
+  },
+}
+
 jest.mock('./prisma', () => ({
   prisma: {
     participant: {
-      count: (...args: unknown[]) => mockCount(...args),
       updateMany: (...args: unknown[]) => mockUpdateMany(...args),
     },
+    $transaction: (callback: (tx: unknown) => unknown, _opts?: unknown) =>
+      callback(tx),
   },
 }))
 jest.mock('./random', () => ({ randomId: () => 'random-id' }))

@@ -1,6 +1,7 @@
 import {
   ActivityType,
   Expense,
+  Prisma,
   RecurrenceRule,
   RecurringExpenseLink,
 } from '@/generated/prisma/client'
@@ -15,11 +16,16 @@ export { randomId }
 
 // FR-008/FR-010: shared by every action that can shrink a group's Admin set
 // (removing an Admin, leaving, demoting), so the invariant can't drift between them.
+// Takes a client rather than using `prisma` directly so callers can run the
+// count and the write it gates inside one Serializable transaction — otherwise
+// two such actions racing (e.g. a group's last two Admins leaving at once)
+// could each see the other's Admin status still intact and both succeed.
 export async function assertKeepsAtLeastOneAdmin(
+  client: Prisma.TransactionClient,
   groupId: string,
   excludedParticipantIds: string[],
 ) {
-  const remainingAdmins = await prisma.participant.count({
+  const remainingAdmins = await client.participant.count({
     where: {
       groupId,
       isAdmin: true,
@@ -237,8 +243,13 @@ export async function restoreGroup(groupId: string, participantId?: string) {
 // FR-010: no activity log entry — no ActivityType value fits a participant
 // removing themselves, and spec.md does not require one.
 export async function leaveGroup(groupId: string, participantId: string) {
-  await assertKeepsAtLeastOneAdmin(groupId, [participantId])
-  await prisma.participant.delete({ where: { id: participantId } })
+  await prisma.$transaction(
+    async (tx) => {
+      await assertKeepsAtLeastOneAdmin(tx, groupId, [participantId])
+      await tx.participant.delete({ where: { id: participantId } })
+    },
+    { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+  )
 }
 
 // FR-007/FR-008: same no-activity-log reasoning as leaveGroup (T018).
@@ -247,15 +258,23 @@ export async function setParticipantRole(
   participantId: string,
   isAdmin: boolean,
 ) {
-  if (!isAdmin) {
-    await assertKeepsAtLeastOneAdmin(groupId, [participantId])
-  }
   // Scoped to groupId: participantId is caller-supplied, and prisma.participant.update()
   // has no relation to check it against, unlike updateGroup's nested participants writes.
-  const { count } = await prisma.participant.updateMany({
-    where: { id: participantId, groupId },
-    data: { isAdmin },
-  })
+  const setRole = (client: Prisma.TransactionClient) =>
+    client.participant.updateMany({
+      where: { id: participantId, groupId },
+      data: { isAdmin },
+    })
+
+  const { count } = isAdmin
+    ? await setRole(prisma)
+    : await prisma.$transaction(
+        async (tx) => {
+          await assertKeepsAtLeastOneAdmin(tx, groupId, [participantId])
+          return setRole(tx)
+        },
+        { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+      )
   if (count === 0) {
     throw new TRPCError({ code: 'NOT_FOUND', message: 'Invalid participant ID' })
   }
@@ -464,48 +483,68 @@ export async function updateGroup(
     groupFormValues.participants.map((p) => p.email.trim().toLowerCase()),
   )
 
-  return prisma.group.update({
-    where: { id: groupId },
-    data: {
-      name: groupFormValues.name,
-      information: groupFormValues.information,
-      currency: groupFormValues.currency,
-      currencyCode: groupFormValues.currencyCode,
-      participants: {
-        deleteMany: existingGroup.participants
-          .filter(
-            (p) => !groupFormValues.participants.some((p2) => p2.id === p.id),
-          )
-          .map((p) => ({ id: p.id })),
-        updateMany: groupFormValues.participants
-          .filter((participant) => participant.id !== undefined)
-          .map((participant) => {
-            const email = participant.email.trim().toLowerCase()
-            return {
-              where: { id: participant.id },
-              data: {
-                email,
-                name: participant.name,
-                userId: userIdByEmail.get(email) ?? null,
-              },
-            }
-          }),
-        createMany: {
-          data: groupFormValues.participants
-            .filter((participant) => participant.id === undefined)
-            .map((participant) => {
-              const email = participant.email.trim().toLowerCase()
-              return {
-                id: randomId(),
-                email,
-                name: participant.name,
-                userId: userIdByEmail.get(email) ?? null,
-              }
-            }),
+  // Checked in the same transaction as the write below (not by the caller
+  // beforehand) so a concurrent Admin-removing action on this group can't
+  // race this one past the invariant — see assertKeepsAtLeastOneAdmin.
+  const removedAdminIds = existingGroup.participants
+    .filter(
+      (p) =>
+        p.isAdmin &&
+        !groupFormValues.participants.some((p2) => p2.id === p.id),
+    )
+    .map((p) => p.id)
+
+  return prisma.$transaction(
+    async (tx) => {
+      if (removedAdminIds.length > 0) {
+        await assertKeepsAtLeastOneAdmin(tx, groupId, removedAdminIds)
+      }
+      return tx.group.update({
+        where: { id: groupId },
+        data: {
+          name: groupFormValues.name,
+          information: groupFormValues.information,
+          currency: groupFormValues.currency,
+          currencyCode: groupFormValues.currencyCode,
+          participants: {
+            deleteMany: existingGroup.participants
+              .filter(
+                (p) =>
+                  !groupFormValues.participants.some((p2) => p2.id === p.id),
+              )
+              .map((p) => ({ id: p.id })),
+            updateMany: groupFormValues.participants
+              .filter((participant) => participant.id !== undefined)
+              .map((participant) => {
+                const email = participant.email.trim().toLowerCase()
+                return {
+                  where: { id: participant.id },
+                  data: {
+                    email,
+                    name: participant.name,
+                    userId: userIdByEmail.get(email) ?? null,
+                  },
+                }
+              }),
+            createMany: {
+              data: groupFormValues.participants
+                .filter((participant) => participant.id === undefined)
+                .map((participant) => {
+                  const email = participant.email.trim().toLowerCase()
+                  return {
+                    id: randomId(),
+                    email,
+                    name: participant.name,
+                    userId: userIdByEmail.get(email) ?? null,
+                  }
+                }),
+            },
+          },
         },
-      },
+      })
     },
-  })
+    { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+  )
 }
 
 export async function getGroup(groupId: string) {
