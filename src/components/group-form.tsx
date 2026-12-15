@@ -284,26 +284,30 @@ export function GroupForm({
                 )?.isAdmin
                 return (
                 <li key={item.key} className="flex gap-2 items-center">
-                  <FormField
-                    control={form.control}
-                    name={`participants.${index}.email`}
-                    render={({ field }) => (
-                      <FormItem className="flex-1">
-                        <FormLabel className="sr-only">
-                          {t('Participants.emailLabel')} #{index + 1}
-                        </FormLabel>
-                        <FormControl>
-                          <Input
-                            className="text-base"
-                            type="email"
-                            {...field}
-                            placeholder={t('Participants.emailPlaceholder')}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                  {canRenameRow ? (
+                    <FormField
+                      control={form.control}
+                      name={`participants.${index}.email`}
+                      render={({ field }) => (
+                        <FormItem className="flex-1">
+                          <FormLabel className="sr-only">
+                            {t('Participants.emailLabel')} #{index + 1}
+                          </FormLabel>
+                          <FormControl>
+                            <Input
+                              className="text-base"
+                              type="email"
+                              {...field}
+                              placeholder={t('Participants.emailPlaceholder')}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  ) : (
+                    <div className="flex-1 text-sm px-3">{item.email}</div>
+                  )}
                   {canRenameRow ? (
                     <FormField
                       control={form.control}
