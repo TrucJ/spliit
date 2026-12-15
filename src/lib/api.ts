@@ -278,6 +278,12 @@ export async function leaveGroup(groupId: string, participantId: string) {
   await prisma.$transaction(
     async (tx) => {
       await assertKeepsAtLeastOneAdmin(tx, groupId, [participantId])
+      // Same onDelete: Cascade hazard as updateGroup's participant removal —
+      // leaving cascades to every expense this participant paid or was owed
+      // on, for the whole group, not just their own history.
+      await assertNoRemovedParticipantsHaveExpenses(tx, groupId, [
+        participantId,
+      ])
       await tx.participant.delete({ where: { id: participantId } })
     },
     { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
